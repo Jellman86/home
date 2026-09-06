@@ -45,6 +45,8 @@ Located in `src/lib/components/themes/`, these components define the "personalit
 - **Blueprint**: Uses `spring` motion for parallax effects and complex SVG corner markers.
 - **Terminal**: A functional CLI emulator with custom command parsing and decryption logic.
 
+Blueprint minimising must only collapse the card contents, never change its alignment or drag position. A separate layout slot preserves the expanded height through collapse and restoration, then releases it after the intro completes. Browser regression checks: drag the header below the viewport midpoint and minimise/restore; repeat on a narrow viewport after scrolling. In both cases the header must remain at the same screen position with its restore control reachable. Also check rapid toggles during the slide transition.
+
 ## 🚀 Key Patterns & Conventions
 
 ### Svelte 5 Integration

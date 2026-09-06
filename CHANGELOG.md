@@ -25,6 +25,7 @@ All notable changes to this project will be documented in this file.
 - **Blueprint Window Framing**: Reduced the Blueprint panel from three concentric frames to one. Removed the duplicate `0 0 0 1px` shadow ring, added rounded corners and a real drop shadow to match the Terminal window, and replaced the four protruding corner brackets with a single inset registration mark.
 
 ### Fixed
+- **Minimise in Place**: The Blueprint window now compresses at its existing position instead of dropping to the bottom edge. Its layout footprint stays stable through minimise and restore, keeping the header reachable after dragging and avoiding scroll jumps on mobile.
 - **Avatar Hover**: The portrait no longer turns square on hover; the image is rounded itself and its frame is isolated, so the scaled, blended image stays clipped in Safari and Chrome.
 - **Panel Centring**: The Blueprint panel is centred in a desktop window again; the sky-reservation padding now applies only below the large breakpoint.
 - **Safari Chrome**: The status bar and toolbar on iOS Safari (and any browser honouring `theme-color`) no longer render white. The viewport extends under the safe areas, the document background follows the theme, and a `theme-color` meta tag tracks it.

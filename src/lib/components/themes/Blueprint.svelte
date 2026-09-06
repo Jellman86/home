@@ -35,6 +35,9 @@
     let position = $state({ x: 0, y: 0 });
     let isDragging = $state(false);
     let isMinimized = $state(false);
+    let panelElement: HTMLDivElement;
+    let footprintHeight = $state(0);
+    let preserveFootprint = $state(false);
     let dragOffset = { x: 0, y: 0 };
     
     // Spring for smooth parallax/tracking
@@ -63,6 +66,10 @@
     }
 
     function toggleMinimize() {
+        // Keep the same layout footprint through both slide directions. Flex
+        // centring and document scroll bounds must not follow the shrinking card.
+        if (!preserveFootprint) footprintHeight = panelElement.offsetHeight;
+        preserveFootprint = true;
         isMinimized = !isMinimized;
         // Collapsing takes the tiles out of the DOM, so the hovered one never
         // gets its mouseleave and whatever it summoned stays summoned. Same
@@ -96,9 +103,8 @@
 
 <svelte:window onmousemove={handleMouseMove} onmouseup={handleMouseUp} onblur={() => setFocus(null)} />
 
-<!-- Centred on a desktop window. Phones keep a band of sky above the panel,
-     which scrolls anyway; a minimised panel drops to the bottom edge. -->
-<div class="flex {isMinimized ? 'items-end' : 'items-center'} justify-center min-h-screen px-4 pb-20 pt-[270px] lg:py-4 font-mono {colors.text} overflow-hidden" in:fade={{ duration: 300 }}>
+<!-- The outer footprint stays put; only the visible card compresses. -->
+<div class="flex items-center justify-center min-h-screen px-4 pb-20 pt-[270px] lg:py-4 font-mono {colors.text} overflow-hidden" in:fade={{ duration: 300 }}>
     <!-- Dynamic Grid Background (Parallax) -->
     <div class="fixed inset-0 pointer-events-none" 
         style="
@@ -115,7 +121,9 @@
     <div class="fixed left-0 right-0 h-px bg-current opacity-10 pointer-events-none z-0" style="top: {$mouseCoords.y}px"></div>
 
     <!-- Draggable Container -->
+    <div class="relative w-full max-w-5xl shrink-0" style:height={preserveFootprint ? `${footprintHeight}px` : undefined}>
     <div 
+        bind:this={panelElement}
         id="boid-target"
         class="relative w-full max-w-5xl border {colors.border} {colors.bg} backdrop-blur-md rounded-lg overflow-hidden pointer-events-auto transition-all duration-300"
         style="
@@ -192,7 +200,7 @@
 
         <!-- Content Area -->
         {#if !isMinimized}
-        <div class="grid lg:grid-cols-[1.2fr_1fr] gap-0" transition:slide={{ duration: 300 }}>
+        <div class="grid lg:grid-cols-[1.2fr_1fr] gap-0" transition:slide={{ duration: 300 }} onintroend={() => { if (!isMinimized) preserveFootprint = false; }}>
             <!-- Left Column: Content -->
             <div class="p-8 md:p-10 space-y-10 border-r {colors.border} relative overflow-hidden">
                 <!-- Scanline effect (subtler) -->
@@ -420,6 +428,7 @@
             </div>
         </div>
         {/if}
+    </div>
     </div>
 </div>
 
