@@ -1,6 +1,7 @@
 <script lang="ts">
     import { fade, slide } from 'svelte/transition';
     import { tick } from 'svelte';
+    import { base } from '$app/paths';
     import type { PortfolioData } from '$lib/types';
 
     let { data, onInteraction }: { data: PortfolioData, onInteraction?: (point?: {x: number, y: number}) => void } = $props();
@@ -10,9 +11,7 @@
     let isMinimized = $state(false);
     let dragOffset = { x: 0, y: 0 };
 
-    // The same three paragraphs the Blueprint panel shows, wrapped for a
-    // terminal. Duplicated rather than shared because the two themes want it
-    // in different shapes and neither should own the other's line breaks.
+    // Long-form Auspex overview formatted for a 76-column terminal.
     const AUSPEX_MD = `# Auspex
 
 iPhone, iPad and Mac. It watches a self-hosted lab and tells you what it
@@ -164,14 +163,14 @@ Status: not out yet. The repo stays private until it isn't.`;
     }
 
     // Initial history mimics the static view
-    let history = $state<{cmd: string, output: string | any, type?: 'text'|'component'}[]>([
+    let history = $state<{cmd: string, output: string | any, type?: 'text'|'component'|'privacy'}[]>([
         { cmd: '', output: 'Pownet OS. Type "help" if you want the list, or just try things.', type: 'text' }
     ]);
 
     let fileInputRef = $state<HTMLInputElement | null>(null);
 
     const HISTORY_LIMIT = 200;
-    function pushHistory(entry: { cmd: string; output: any; type?: 'text' | 'component' }) {
+    function pushHistory(entry: { cmd: string; output: any; type?: 'text' | 'component' | 'privacy' }) {
         history = [...history, entry].slice(-HISTORY_LIMIT);
     }
 
@@ -249,11 +248,11 @@ Status: not out yet. The repo stays private until it isn't.`;
             const mainCmd = args[0].toLowerCase();
             
             let output: string | any = "";
-            let type: 'text' | 'component' = 'text';
+            let type: 'text' | 'component' | 'privacy' = 'text';
 
             switch (mainCmd) {
                 case 'help':
-                    output = "Available commands:\n  help     Show this help message\n  clear    Clear terminal history\n  ls       List links/files\n  cat      Read file content (bio.txt, auspex.md)\n  whoami   Display current user\n  date     Show current system time\n  sudo     Execute a command as another user\n  ./upload-file.sh Upload decryption key (.pem, .key)\n  ./send-message.sh \"Your Message\" Send message to Scott\n  exit     Close the terminal session\n  neofetch System info\n  pownet   Display branding";
+                    output = "Available commands:\n  help     Show this help message\n  clear    Clear terminal history\n  ls       List links/files\n  cat      Read file content (bio.txt, auspex.md, privacy.txt)\n  privacy  Show privacy policy summary and link\n  whoami   Display current user\n  date     Show current system time\n  sudo     Execute a command as another user\n  ./upload-file.sh Upload decryption key (.pem, .key)\n  ./send-message.sh \"Your Message\" Send message to Scott\n  exit     Close the terminal session\n  neofetch System info\n  pownet   Display branding";
                     break;
                 case 'clear':
                     history = [];
@@ -267,11 +266,18 @@ Status: not out yet. The repo stays private until it isn't.`;
                     output = data.links;
                     type = 'component';
                     break;
+                case 'privacy':
+                    output = "No cookies, no analytics, no tracking. Personal homelab utilities (including Drive Rsync) stay private.";
+                    type = 'privacy';
+                    break;
                 case 'cat':
                     if (args[1] === 'bio.txt') {
                         output = data.bio;
                     } else if (args[1] === 'auspex.md') {
                         output = AUSPEX_MD;
+                    } else if (args[1] === 'privacy.txt') {
+                        output = "No cookies, no analytics, no tracking. Personal homelab utilities (including Drive Rsync) stay private.";
+                        type = 'privacy';
                     } else {
                         output = `cat: ${args[1] || ''}: No such file or directory`;
                     }
@@ -481,8 +487,10 @@ Status: not out yet. The repo stays private until it isn't.`;
             <div class="flex gap-3 w-16 justify-end">
                 <button 
                     onclick={toggleMinimize}
-                    class="w-6 h-6 flex items-center justify-center text-gray-500 hover:text-white hover:bg-white/10 rounded-full transition-colors focus:outline-none"
-                    title="Minimize"
+                    class="w-6 h-6 flex items-center justify-center text-gray-500 hover:text-white hover:bg-white/10 rounded-full transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
+                    title={isMinimized ? "Restore" : "Minimise"}
+                    aria-label={isMinimized ? "Restore terminal" : "Minimise terminal"}
+                    aria-expanded={!isMinimized}
                 >
                     <div class="w-2.5 h-0.5 bg-current rounded-full"></div>
                 </button>
@@ -532,6 +540,13 @@ Status: not out yet. The repo stays private until it isn't.`;
                                             {/if}
                                         </div>
                                     {/each}
+                                </div>
+                            {:else if item.type === 'privacy'}
+                                <div class="flex flex-col gap-1">
+                                    <span>{item.output}</span>
+                                    <a href="{base}/privacy" class="text-[#729fcf] hover:underline w-fit">
+                                        Read full policy -> /privacy
+                                    </a>
                                 </div>
                             {:else}
                                 {item.output}

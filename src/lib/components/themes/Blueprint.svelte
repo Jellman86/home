@@ -170,8 +170,9 @@
                 {#if toggleTheme}
                 <button 
                     onclick={toggleTheme}
-                    class="w-6 h-6 flex items-center justify-center border {colors.border} rounded hover:{colors.highlight} hover:text-white transition-colors focus:outline-none"
+                    class="w-6 h-6 flex items-center justify-center border {colors.border} rounded hover:{colors.highlight} hover:text-white transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-current"
                     title={variant === 'dark' ? "Switch to Light Mode" : "Switch to Dark Mode"}
+                    aria-label={variant === 'dark' ? "Switch to Light Mode" : "Switch to Dark Mode"}
                 >
                     {#if variant === 'dark'}
                         <!-- Sun Icon -->
@@ -190,8 +191,10 @@
                 <!-- Minimize Button -->
                 <button 
                     onclick={toggleMinimize}
-                    class="w-6 h-6 flex items-center justify-center border {colors.border} rounded hover:{colors.highlight} hover:text-white transition-colors focus:outline-none"
+                    class="w-6 h-6 flex items-center justify-center border {colors.border} rounded hover:{colors.highlight} hover:text-white transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-current"
                     title={isMinimized ? "Restore" : "Minimise"}
+                    aria-label={isMinimized ? "Restore window" : "Minimise window"}
+                    aria-expanded={!isMinimized}
                 >
                     <span class="mb-1 font-bold pointer-events-none">{isMinimized ? '+' : '_'}</span>
                 </button>
@@ -403,9 +406,12 @@
                             <img
                                 src={data.avatarUrl}
                                 alt={data.name}
+                                width="160"
+                                height="160"
+                                decoding="async"
                                 class="w-full h-full rounded-full object-cover grayscale opacity-60 mix-blend-luminosity hover:opacity-100 hover:mix-blend-normal transition-all duration-500 scale-110"
                             />
-                            <div class="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-30 mix-blend-overlay pointer-events-none"></div>
+                            <div class="avatar-grain absolute inset-0 opacity-30 mix-blend-overlay pointer-events-none"></div>
                         </div>
                     {/if}
                 </div>
@@ -446,5 +452,8 @@
     }
     .animate-twinkle {
         animation: twinkle 3s ease-in-out infinite;
+    }
+    .avatar-grain {
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 </style>

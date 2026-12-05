@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Privacy Policy Page (`/privacy`)**: Added a dedicated, prerendered `/privacy` route matching the Blueprint dark aesthetic, covering `pownet.uk` (no cookies, analytics, or tracking) and private personal homelab / Google OAuth utilities (including `Drive Rsync` and its narrow `drive.file` scope). Linked unobtrusively from the home page footer and accessible from Terminal mode via `privacy` / `cat privacy.txt`.
+- **Route & Metadata Regression Tests**: Added `tests/site.test.mjs` covering single per-route head metadata, `/privacy` disclosures and links, and inline avatar grain hygiene.
 - **Galaxy Background**: The page now rests on a simulated spiral galaxy rather than the flock. Tens of thousands of stars are integrated on the GPU every frame under a galactic potential (soft core, flat rotation curve) with a weak rotating spiral perturbation, so the inside turns faster than the rim and the arms are a density wave the stars stream through. Two populations: old stars orbit forever and are smooth; young stars are born on the arms, blue, and fade as they shear away. A baked nebula with dust lanes rotates with the pattern, a scrim pulls the page toward black, and a few spiky foreground stars sit in front. It does not react to the mouse.
 - **YA-WAMF Background**: Hovering or keyboard-focusing the YA-WAMF link swaps the galaxy for the flock; leaving brings the galaxy back.
 - **Optimisarr Project Link**: Added Optimisarr to the links list.
@@ -25,6 +27,9 @@ All notable changes to this project will be documented in this file.
 - **Blueprint Window Framing**: Reduced the Blueprint panel from three concentric frames to one. Removed the duplicate `0 0 0 1px` shadow ring, added rounded corners and a real drop shadow to match the Terminal window, and replaced the four protruding corner brackets with a single inset registration mark.
 
 ### Fixed
+- **Broken Avatar Grain Request**: Replaced the third-party `grainy-gradients.vercel.app/noise.svg` overlay (which returned HTTP 402) with an inline SVG `feTurbulence` data URI.
+- **Duplicate Sub-Route Head Metadata**: Moved route-specific `<title>`, `<meta name="description">`, `<link rel="canonical">`, and Open Graph / Twitter tags out of `src/app.html` into each route's `<svelte:head>` so sub-pages emit single, accurate metadata tags.
+- **Self-Hosted Fonts & Dependency Hygiene**: Bundled `Space Grotesk` and `JetBrains Mono` locally via Fontsource (removing third-party Google Fonts requests), removed unused legacy `tailwind.config.ts`, updated `caniuse-lite`, applied non-breaking `npm audit fix` updates, deleted unused starter `src/lib/assets/favicon.svg`, added accessible labels to Blueprint/Terminal window controls, and updated stale sky-cycle documentation in `README.md`, `DEVELOPER.md`, and `ISSUES.md`.
 - **Minimise in Place**: The Blueprint window now compresses at its existing position instead of dropping to the bottom edge. Its layout footprint stays stable through minimise and restore, keeping the header reachable after dragging and avoiding scroll jumps on mobile.
 - **Avatar Hover**: The portrait no longer turns square on hover; the image is rounded itself and its frame is isolated, so the scaled, blended image stays clipped in Safari and Chrome.
 - **Panel Centring**: The Blueprint panel is centred in a desktop window again; the sky-reservation padding now applies only below the large breakpoint.

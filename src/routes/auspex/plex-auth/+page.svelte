@@ -5,6 +5,7 @@
 		content="Plex approval is complete. Return to Auspex to choose your server."
 	/>
 	<meta name="robots" content="noindex" />
+	<meta name="theme-color" content="#071421" />
 </svelte:head>
 
 <main>

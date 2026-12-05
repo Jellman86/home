@@ -198,6 +198,10 @@
     $effect(() => {
         document.documentElement.style.backgroundColor = chromeColor;
         document.body.style.backgroundColor = chromeColor;
+        return () => {
+            document.documentElement.style.backgroundColor = '';
+            document.body.style.backgroundColor = '#0a1026';
+        };
     });
 
     onMount(() => {
@@ -212,6 +216,23 @@
 </script>
 
 <svelte:head>
+    <title>Scott Powdrill | Infrastructure Engineer</title>
+    <meta
+        name="description"
+        content="Scott Powdrill (jellman86) - Infrastructure Engineer Portfolio. Exploring the boundary between digital systems and the natural world."
+    />
+    <link rel="canonical" href="https://pownet.uk/" />
+    <meta property="og:url" content="https://pownet.uk/" />
+    <meta property="og:title" content="Scott Powdrill | Infrastructure Engineer" />
+    <meta
+        property="og:description"
+        content="Infrastructure engineer portfolio. Exploring the boundary where digital systems meet the natural world."
+    />
+    <meta name="twitter:title" content="Scott Powdrill | Infrastructure Engineer" />
+    <meta
+        name="twitter:description"
+        content="Infrastructure engineer portfolio. Exploring the boundary where digital systems meet the natural world."
+    />
     <!-- Safari paints its bars from this. Prerendered, so the first paint
          matches too; the only one in the document, because Safari honours
          the first it finds and would ignore a change behind a static one. -->
@@ -256,6 +277,16 @@
             onLinkActivate={(label: string | null) => (activeLinkLabel = label)}
         />
     </main>
+
+    <!-- Footer -->
+    <footer class="fixed bottom-6 left-4 sm:left-6 max-[380px]:bottom-[4.5rem] z-40 pointer-events-auto">
+        <a
+            href="{base}/privacy"
+            class="inline-flex items-center px-3 py-2 border {statsColors} backdrop-blur-md text-[10px] font-mono font-bold uppercase tracking-[0.2em] opacity-80 hover:opacity-100 transition-opacity focus:outline-none focus-visible:ring-1 focus-visible:ring-current"
+        >
+            Privacy
+        </a>
+    </footer>
 
     <!-- Theme Switcher & Stats -->
     <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3 pointer-events-auto">
