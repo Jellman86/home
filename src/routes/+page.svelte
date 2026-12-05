@@ -2,7 +2,7 @@
     import { onMount } from 'svelte';
     import { base } from '$app/paths';
     import BoidBackground from '$lib/components/BoidBackground.svelte';
-    import AuspexPresence from '$lib/components/AuspexPresence.svelte';
+    import HortiplannerPresence from '$lib/components/HortiplannerPresence.svelte';
     import Blueprint from '$lib/components/themes/Blueprint.svelte';
     import Terminal from '$lib/components/themes/Terminal.svelte';
     import type { PortfolioData } from '$lib/types';
@@ -113,14 +113,12 @@
                 blurb: "Re-encodes a media library and checks its own work."
             },
             {
-                label: "Auspex",
-                url: "",
-                icon: "👁️",
-                iconGlyph: "auspex",
-                status: "coming-soon",
-                statusNote: "Not out yet.",
-                background: "auspex",
-                blurb: "Keeps an eye on a self-hosted lab. iOS, not out yet."
+                label: "Hortiplanner",
+                url: "https://github.com/Jellman86/hortiplanner",
+                icon: "🌿",
+                iconUrl: `${base}/icons/hortiplanner.png`,
+                background: "botany",
+                blurb: "Record keeping for small plant nurseries, built for the bench."
             },
             {
                 label: "GitHub",
@@ -142,18 +140,18 @@
     let activeLink = $derived(portfolioData.links.find((l) => l.label === activeLinkLabel));
     // The page rests on the galaxy. A link can call something else up while it
     // has focus, and the galaxy goes out to make room: YA-WAMF swaps it for
-    // the flock, Optimisarr for the flock resolved into macroblocks, Auspex
-    // for an empty ground the creature is drawn over. The Terminal keeps its
-    // birds throughout — the observers gathering round the window while you
-    // type are the whole point of that theme, and nothing there can be
-    // hovered to ask for them.
+    // the flock, Optimisarr for the flock resolved into macroblocks,
+    // Hortiplanner for a living glasshouse grown over an empty ground. The
+    // Terminal keeps its birds throughout — the observers gathering round the
+    // window while you type are the whole point of that theme, and nothing
+    // there can be hovered to ask for them.
     let backgroundMode = $derived<'stars' | 'boids' | 'macroblocks' | 'none'>(
         activeLink?.background === 'macroblocks' ? 'macroblocks'
-        : activeLink?.background === 'auspex' ? 'none'
+        : activeLink?.background === 'botany' ? 'none'
         : activeLink?.background === 'boids' || isTerminal ? 'boids'
         : 'stars'
     );
-    let auspexPresent = $derived(activeLink?.background === 'auspex');
+    let hortiplannerPresent = $derived(activeLink?.background === 'botany');
 
     // Stats colors based on variant
     let statsColors = $derived(currentTheme === 'terminal' ?
@@ -259,7 +257,7 @@
         />
     {/key}
 
-    <AuspexPresence active={auspexPresent} {variant} />
+    <HortiplannerPresence active={hortiplannerPresent} {variant} />
 
     <div
         class="terminal-observe-pulse pointer-events-none absolute inset-0 z-[5]"

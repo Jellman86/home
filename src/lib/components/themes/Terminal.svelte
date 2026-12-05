@@ -11,24 +11,20 @@
     let isMinimized = $state(false);
     let dragOffset = { x: 0, y: 0 };
 
-    // Long-form Auspex overview formatted for a 76-column terminal.
-    const AUSPEX_MD = `# Auspex
+    // Long-form Hortiplanner overview formatted for a 76-column terminal.
+    const HORTIPLANNER_MD = `# Hortiplanner
 
-iPhone, iPad and Mac. It watches a self-hosted lab and tells you what it
-thinks is wrong with it.
+Simple, open-source record keeping for small plant nurseries.
 
-Auspex knows how to talk to about twenty self-hosted services and connects
-to none of them until you turn one on. No agent to install, no monitoring
-stack to stand up first. The AI runs on your own API key in the Keychain -
-there is no bundled one and no server of mine in the middle.
+Hortiplanner is built for the people doing the work at the bench: scan a
+label, tap what happened, and get on with the day. Stock counts, survival
+figures, printed bench cards, and UK plant passport records come straight
+from the work itself, with no separate paperwork.
 
-The AI features have a face. It is violet, it has too many eyes, and it
-wears a cheerful mask that never stops being cheerful. You are being asked
-to hand a model facts about your own network and then believe what it tells
-you back. The mask is there to remind you that something is being made
-simple for your benefit, and that simple is not the same as true.
+Includes greenhouse temperature and humidity sensor logs, supplier invoice
+reading, and optional nursery-chosen AI Q&A (Ask Hortiplanner).
 
-Status: not out yet. The repo stays private until it isn't.`;
+Repo: https://github.com/Jellman86/hortiplanner`;
 
     // Terminal Logic
     let commandInput = $state("");
@@ -252,7 +248,7 @@ Status: not out yet. The repo stays private until it isn't.`;
 
             switch (mainCmd) {
                 case 'help':
-                    output = "Available commands:\n  help     Show this help message\n  clear    Clear terminal history\n  ls       List links/files\n  cat      Read file content (bio.txt, auspex.md, privacy.txt)\n  privacy  Show privacy policy summary and link\n  whoami   Display current user\n  date     Show current system time\n  sudo     Execute a command as another user\n  ./upload-file.sh Upload decryption key (.pem, .key)\n  ./send-message.sh \"Your Message\" Send message to Scott\n  exit     Close the terminal session\n  neofetch System info\n  pownet   Display branding";
+                    output = "Available commands:\n  help     Show this help message\n  clear    Clear terminal history\n  ls       List links/files\n  cat      Read file content (bio.txt, hortiplanner.md, privacy.txt)\n  privacy  Show privacy policy summary and link\n  whoami   Display current user\n  date     Show current system time\n  sudo     Execute a command as another user\n  ./upload-file.sh Upload decryption key (.pem, .key)\n  ./send-message.sh \"Your Message\" Send message to Scott\n  exit     Close the terminal session\n  neofetch System info\n  pownet   Display branding";
                     break;
                 case 'clear':
                     history = [];
@@ -273,8 +269,8 @@ Status: not out yet. The repo stays private until it isn't.`;
                 case 'cat':
                     if (args[1] === 'bio.txt') {
                         output = data.bio;
-                    } else if (args[1] === 'auspex.md') {
-                        output = AUSPEX_MD;
+                    } else if (args[1] === 'hortiplanner.md') {
+                        output = HORTIPLANNER_MD;
                     } else if (args[1] === 'privacy.txt') {
                         output = "No cookies, no analytics, no tracking. Personal homelab utilities (including Drive Rsync) stay private.";
                         type = 'privacy';

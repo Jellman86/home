@@ -12,12 +12,15 @@ test('app.html avoids route-specific head tags that duplicate on sub-routes', as
 	assert.doesNotMatch(appHtml, /<meta[^>]+property="og:url"/i);
 });
 
-test('home page declares its own metadata and links to /privacy', async () => {
+test('home page declares its own metadata, links to Hortiplanner and /privacy, and removes Auspex', async () => {
 	const home = await read('../src/routes/+page.svelte');
 	assert.match(home, /<title>Scott Powdrill \| Infrastructure Engineer<\/title>/);
 	assert.match(home, /<link rel="canonical" href="https:\/\/pownet\.uk\/" \/>/);
 	assert.match(home, /href="\{base\}\/privacy"/);
 	assert.match(home, /<footer\b/);
+	assert.match(home, /https:\/\/github\.com\/Jellman86\/hortiplanner/);
+	assert.match(home, /HortiplannerPresence/);
+	assert.doesNotMatch(home, /AuspexPresence|label:\s*"Auspex"/);
 });
 
 test('privacy page has canonical metadata and required disclosures', async () => {
