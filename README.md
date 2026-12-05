@@ -9,7 +9,7 @@ It is a high-performance, interactive experience built with modern web technolog
 The site rests on a GPU spiral galaxy simulation with link-driven scene transitions:
 
 *   **GPU Galaxy Sky** is the default backdrop on the Blueprint theme, with dark-sky starlight and an ink-on-paper chart palette in Blueprint light mode.
-*   **Link-Driven Backgrounds**: Hovering or focusing **YA-WAMF** swaps to the 3D boid flock, **Optimisarr** quantises the flock into video macroblocks, and **Auspex** opens its daemon terminal backdrop.
+*   **Link-Driven Backgrounds**: Hovering or focusing **YA-WAMF** swaps to the 3D boid flock, **Optimisarr** quantises the flock into video macroblocks, and **Hortiplanner** opens a living botanical glasshouse with growing rosemary, sweet pea, salvia, and fern specimens.
 *   **Terminal Observer Behavior** is deliberately unsettling: observer boids recruit around the terminal perimeter, hold spacing, orient toward interaction focus, and escalate with typing activity.
 *   **Static Companion Routes**: Includes `/privacy` (privacy policy covering `pownet.uk` and private homelab utilities) and `/auspex/plex-auth` (Auspex Plex OAuth handoff screen).
 
@@ -37,7 +37,7 @@ The site rests on a GPU spiral galaxy simulation with link-driven scene transiti
 Explore the Terminal OS by typing these commands:
 *   `help`: View available system commands.
 *   `ls` / `ll`: List portfolio projects in a technical data format.
-*   `cat bio.txt` / `cat auspex.md` / `cat privacy.txt`: Read system notes.
+*   `cat bio.txt` / `cat hortiplanner.md` / `cat privacy.txt`: Read system notes.
 *   `privacy`: Show privacy policy summary and link to `/privacy`.
 *   `whoami`: Display current session user.
 *   `neofetch`: Show system specifications with a custom ASCII avatar.
