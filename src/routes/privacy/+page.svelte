@@ -126,10 +126,10 @@
 								>GitHub Privacy Statement</a>.
 							</li>
 							<li>
-								<strong>External assets:</strong> Pages load typography from Google Fonts
-								(<code class="mono-chip">Space Grotesk</code> and <code class="mono-chip">JetBrains Mono</code>)
-								and the home page portrait image from GitHub Avatars
-								(<code class="mono-chip">avatars.githubusercontent.com</code>).
+								<strong>External assets:</strong> Site fonts (<code class="mono-chip">Space Grotesk</code>
+								and <code class="mono-chip">JetBrains Mono</code>) and project icons are self-hosted with
+								the site. The only third-party asset fetched on page load is the home page portrait image
+								from GitHub Avatars (<code class="mono-chip">avatars.githubusercontent.com</code>).
 							</li>
 							<li>
 								<strong>Client-side features:</strong> The background simulations and interactive

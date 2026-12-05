@@ -36,3 +36,11 @@ test('Blueprint does not depend on broken grainy-gradients.vercel.app noise asse
 	assert.doesNotMatch(blueprint, /grainy-gradients\.vercel\.app/);
 	assert.match(blueprint, /avatar-grain/);
 });
+
+test('fonts are self-hosted without third-party Google Fonts requests', async () => {
+	const appCss = await read('../src/app.css');
+	const layout = await read('../src/routes/+layout.svelte');
+	assert.doesNotMatch(appCss, /fonts\.googleapis\.com/);
+	assert.match(layout, /@fontsource\/space-grotesk/);
+	assert.match(layout, /@fontsource\/jetbrains-mono/);
+});
