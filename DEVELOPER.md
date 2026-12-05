@@ -4,7 +4,7 @@ This document provides a technical overview of how the Pownet Portfolio site is 
 
 ## 🏗️ Architecture Overview
 
-The site is built as a **SvelteKit** single-page application (SPA) optimized for static hosting. The visual experience is driven by a custom **Three.js** engine integrated directly into Svelte components via the lifecycle hooks.
+The site is built as a prerendered **SvelteKit** static site (`@sveltejs/adapter-static`) with dedicated routes for `/` (interactive portfolio), `/privacy` (privacy policy), and `/auspex/plex-auth` (Auspex Plex OAuth handoff). The visual experience on `/` is driven by a custom **Three.js** engine integrated directly into Svelte components via lifecycle hooks.
 
 ### Core Tech Stack
 - **Framework**: Svelte 5 (using Runes: `$state`, `$derived`, `$effect`).
@@ -93,7 +93,7 @@ When the user types, boids transition from the "Flock" state to the "Observer" s
 
 1.  **Direct DOM Manipulation**: Avoid using `document.getElementById`. Use Svelte's `bind:this` for the canvas and container.
 2.  **Local Builds for Production**: Never run `npm run build` locally for production. Let the GitHub Action handle it to ensure the `__GIT_HASH__` is injected correctly from the CI environment.
-3.  **Heavy Shaders**: The background already uses a complex fragment shader for the skybox and clouds. Be mindful of adding further GPU load that might impact the 60FPS target on mobile devices.
+3.  **Heavy Shaders**: The background already runs a GPU galaxy simulation (`GPUComputationRenderer` + HDR compositing) alongside instanced 3D boids. Be mindful of adding further GPU load that might impact the 60FPS target on mobile devices.
 4.  **Mixing Syntax**: Stick strictly to Svelte 5 syntax. Avoid using `onMount` for logic that can be handled by `$effect`.
 
 ## 🛠️ Tooling

@@ -1,0 +1,38 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const read = (relPath) => readFile(new URL(relPath, import.meta.url), 'utf8');
+
+test('app.html avoids route-specific head tags that duplicate on sub-routes', async () => {
+	const appHtml = await read('../src/app.html');
+	assert.doesNotMatch(appHtml, /<title>/i);
+	assert.doesNotMatch(appHtml, /<meta[^>]+name="description"/i);
+	assert.doesNotMatch(appHtml, /<link[^>]+rel="canonical"/i);
+	assert.doesNotMatch(appHtml, /<meta[^>]+property="og:url"/i);
+});
+
+test('home page declares its own metadata and links to /privacy', async () => {
+	const home = await read('../src/routes/+page.svelte');
+	assert.match(home, /<title>Scott Powdrill \| Infrastructure Engineer<\/title>/);
+	assert.match(home, /<link rel="canonical" href="https:\/\/pownet\.uk\/" \/>/);
+	assert.match(home, /href="\{base\}\/privacy"/);
+	assert.match(home, /<footer\b/);
+});
+
+test('privacy page has canonical metadata and required disclosures', async () => {
+	const privacy = await read('../src/routes/privacy/+page.svelte');
+	assert.match(privacy, /<title>Privacy Policy \| Pownet<\/title>/);
+	assert.match(privacy, /<link rel="canonical" href="https:\/\/pownet\.uk\/privacy" \/>/);
+	assert.match(privacy, /Drive Rsync/);
+	assert.match(privacy, /drive\.file/);
+	assert.match(privacy, /Google API Services User Data Policy/);
+	assert.match(privacy, /no cookie consent banner/i);
+	assert.match(privacy, /href="\{base\}\/"/);
+});
+
+test('Blueprint does not depend on broken grainy-gradients.vercel.app noise asset', async () => {
+	const blueprint = await read('../src/lib/components/themes/Blueprint.svelte');
+	assert.doesNotMatch(blueprint, /grainy-gradients\.vercel\.app/);
+	assert.match(blueprint, /avatar-grain/);
+});
