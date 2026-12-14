@@ -63,7 +63,13 @@ test("warp accelerates, travels forwards and arrives at rest", () => {
     last = sample.distance;
   }
   assert.equal(crossing(0).speed, 0);
+  assert.equal(crossing(0).turn, 0);
+  // Ship turns into the warp heading before streaks engage and holds aligned through peak speed.
+  assert.ok(crossing(crossingTime * 0.1).turn > 0.3);
+  assert.equal(crossing(crossingTime * 0.1).speed, 0);
+  assert.equal(crossing(crossingTime / 2).turn, 1);
   assert.equal(crossing(crossingTime / 2).speed, 1);
+  assert.equal(crossing(crossingTime).turn, 0);
   assert.equal(crossing(crossingTime).speed, 0);
   assert.equal(last, 1);
 });

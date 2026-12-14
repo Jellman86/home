@@ -14,7 +14,8 @@ test('app.html avoids route-specific head tags that duplicate on sub-routes', as
 
 test('home page declares its own metadata, links to Hortiplanner and /privacy, and removes Auspex', async () => {
 	const home = await read('../src/routes/+page.svelte');
-	assert.match(home, /<title>Scott Powdrill \| Infrastructure Engineer<\/title>/);
+	assert.match(home, /<title>Jellman86 \| Pownet<\/title>/);
+	assert.doesNotMatch(home, /Infrastructure Engineer/i);
 	assert.match(home, /<link rel="canonical" href="https:\/\/pownet\.uk\/" \/>/);
 	assert.match(home, /href="\{base\}\/privacy"/);
 	assert.match(home, /<footer\b/);

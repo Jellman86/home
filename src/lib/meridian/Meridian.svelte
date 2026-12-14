@@ -156,7 +156,7 @@
   <main>
     {#if mode !== 4}
       <article>
-        <h1>Jellman86<span class="sr-only"> · {data.name}</span></h1>
+        <h1>Jellman86</h1>
         <nav aria-label="Explore projects">
           {#each projects as project, i}
             {#if project}

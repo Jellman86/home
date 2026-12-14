@@ -5,13 +5,23 @@ export const destinations = [
   "Veil",
   "Drift",
 ] as const;
-export const crossingTime = 4.2;
+export const crossingTime = 5.6;
+function smootherstep(edge0: number, edge1: number, x: number) {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+  return t * t * t * (t * (t * 6 - 15) + 10);
+}
 export function crossing(seconds: number) {
   const phase = Math.min(1, Math.max(0, seconds / crossingTime));
+  // Align the ship into the warp vector before streaks peak, then swing back to cruise.
+  const turn =
+    phase === 1
+      ? 0
+      : smootherstep(0, 0.22, phase) * (1 - smootherstep(0.78, 1, phase));
+  const burn = Math.min(1, Math.max(0, (phase - 0.16) / 0.68));
   // Integrate the sinusoidal speed so the streaks slow down without reversing.
-  const distance = phase - Math.sin(2 * Math.PI * phase) / (2 * Math.PI);
-  const speed = phase === 1 ? 0 : Math.sin(Math.PI * phase) ** 2;
-  return { distance, speed, arrived: phase === 1 };
+  const distance = burn - Math.sin(2 * Math.PI * burn) / (2 * Math.PI);
+  const speed = burn === 0 || burn === 1 ? 0 : Math.sin(Math.PI * burn) ** 2;
+  return { distance, speed, turn, arrived: phase === 1 };
 }
 export function voyage(
   base: string,

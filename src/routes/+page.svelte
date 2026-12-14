@@ -228,22 +228,22 @@
 </script>
 
 <svelte:head>
-    <title>Scott Powdrill | Infrastructure Engineer</title>
+    <title>Jellman86 | Pownet</title>
     <meta
         name="description"
-        content="Scott Powdrill (jellman86) - Infrastructure Engineer Portfolio. Exploring the boundary between digital systems and the natural world."
+        content="Jellman86 — Exploring the boundary between digital systems and the natural world."
     />
     <link rel="canonical" href="https://pownet.uk/" />
     <meta property="og:url" content="https://pownet.uk/" />
-    <meta property="og:title" content="Scott Powdrill | Infrastructure Engineer" />
+    <meta property="og:title" content="Jellman86 | Pownet" />
     <meta
         property="og:description"
-        content="Infrastructure engineer portfolio. Exploring the boundary where digital systems meet the natural world."
+        content="Exploring the boundary where digital systems meet the natural world."
     />
-    <meta name="twitter:title" content="Scott Powdrill | Infrastructure Engineer" />
+    <meta name="twitter:title" content="Jellman86 | Pownet" />
     <meta
         name="twitter:description"
-        content="Infrastructure engineer portfolio. Exploring the boundary where digital systems meet the natural world."
+        content="Exploring the boundary where digital systems meet the natural world."
     />
     <!-- Safari paints its bars from this. Prerendered, so the first paint
          matches too; the only one in the document, because Safari honours

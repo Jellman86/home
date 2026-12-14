@@ -126,7 +126,15 @@ export function mountScene(
     invalidate,
   );
   let jumps = 0;
-  function sky(w: number, h: number, speed: number, distance: number) {
+  function sky(
+    w: number,
+    h: number,
+    speed: number,
+    distance: number,
+    vpX: number,
+    vpY: number,
+    turn: number,
+  ) {
     c.fillStyle = "#05070a";
     c.fillRect(0, 0, w, h);
     c.save();
@@ -171,23 +179,24 @@ export function mountScene(
     c.restore();
     c.save();
     c.globalCompositeOperation = "lighter";
-    if (speed > 0)
+    const flare = Math.max(speed * 0.6, turn * turn * 0.14);
+    if (flare > 0.001)
       glow(
         c,
-        w * 0.91,
-        h * 0.33,
-        w * 0.32,
-        "rgba(118,183,255," + speed * 0.6 + ")",
+        vpX,
+        vpY,
+        w * (0.2 + 0.12 * speed),
+        "rgba(118,183,255," + flare + ")",
       );
     for (let [a, b, f, k] of stars) {
       let v = 0.001 + f ** 10 * 0.034,
         x = ((((a - t * v) % 1) + 1) % 1) * w,
         y = ((b + t * v * 0.46) % 1) * h;
       if (speed > 0.001) {
-        // The vanishing point follows the ship's projected heading.
+        // The vanishing point follows the ship's live 3D bow axis.
         c.globalAlpha = 1;
-        const dx = x - w * 0.91,
-          dy = y - h * 0.33;
+        const dx = x - vpX,
+          dy = y - vpY;
         const depth = (k + distance * (1.6 + f * 2)) % 1;
         const travel = depth * depth * 2.1;
         const length = speed * (0.028 + 0.24 * f) * travel;
@@ -195,10 +204,10 @@ export function mountScene(
           "rgba(180,215,255," + speed * 0.76 * Math.sin(depth * Math.PI) + ")";
         c.lineWidth = 0.45 + f * 0.92;
         c.beginPath();
-        c.moveTo(w * 0.91 + dx * travel, h * 0.33 + dy * travel);
+        c.moveTo(vpX + dx * travel, vpY + dy * travel);
         c.lineTo(
-          w * 0.91 + dx * (travel + length),
-          h * 0.33 + dy * (travel + length),
+          vpX + dx * (travel + length),
+          vpY + dy * (travel + length),
         );
         c.stroke();
       }
@@ -758,8 +767,117 @@ gl_FragColor=vec4(a,1.);}
   drive.position.set(-9.59, 0, 0);
   drive.scale.set(3.7, 3.7, 1);
   model.add(drive);
+
+  // 3D axial thrust plume anchored directly to the stern drive cluster (-X) so
+  // the exhaust line stays strictly collinear with the thrusters at every attitude.
+  const plumeGroup = new THREE.Group();
+  plumeGroup.position.set(-9.52, 0, 0);
+  model.add(plumeGroup);
+  const plumeVertex = `
+varying vec2 vUv;
+varying vec3 vNormalView;
+varying vec3 vViewPos;
+varying vec3 vAxisView;
+void main() {
+  vUv = uv;
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vViewPos = -mv.xyz;
+  vNormalView = normalize(normalMatrix * normal);
+  vAxisView = normalize((modelViewMatrix * vec4(-1.0, 0.0, 0.0, 0.0)).xyz);
+  gl_Position = projectionMatrix * mv;
+}`;
+  const plumeFragment = `
+uniform vec3 color;
+uniform float opacity;
+uniform float clock;
+uniform float edgePower;
+uniform float axialPower;
+uniform float coreBoost;
+varying vec2 vUv;
+varying vec3 vNormalView;
+varying vec3 vViewPos;
+varying vec3 vAxisView;
+void main() {
+  vec3 viewDir = normalize(vViewPos);
+  float sinTheta = max(0.2, length(cross(normalize(vAxisView), viewDir)));
+  float facing = abs(dot(normalize(vNormalView), viewDir)) / sinTheta;
+  float edge = pow(clamp(facing, 0.0, 1.0), edgePower);
+  float axial = smoothstep(0.0, 0.045, vUv.y) * pow(1.0 - vUv.y, axialPower);
+  float pulse = 0.95 + 0.05 * sin(clock * 11.0 - vUv.y * 16.0);
+  float alpha = edge * axial * opacity * pulse;
+  vec3 tint = mix(color, vec3(1.0), coreBoost * pow(1.0 - vUv.y, 2.8));
+  gl_FragColor = vec4(tint, alpha);
+}`;
+  const plumeUniforms = {
+    clock: { value: 0 },
+    color: { value: new THREE.Color(0x9fd4ff) },
+  };
+  const plumeMaterials: Array<{
+    material: THREE.ShaderMaterial;
+    baseOpacity: number;
+  }> = [];
+  function addJet(
+    radiusBase: number,
+    radiusTip: number,
+    length: number,
+    baseOpacity: number,
+    edgePower: number,
+    axialPower: number,
+    coreBoost: number,
+    y = 0,
+    z = 0,
+  ) {
+    const geo = new THREE.CylinderGeometry(
+      radiusTip,
+      radiusBase,
+      length,
+      20,
+      1,
+      true,
+    );
+    geo.translate(0, length / 2, 0);
+    geo.rotateZ(pi / 2);
+    const material = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.FrontSide,
+      uniforms: {
+        color: plumeUniforms.color,
+        clock: plumeUniforms.clock,
+        opacity: { value: baseOpacity },
+        edgePower: { value: edgePower },
+        axialPower: { value: axialPower },
+        coreBoost: { value: coreBoost },
+      },
+      vertexShader: plumeVertex,
+      fragmentShader: plumeFragment,
+    });
+    const mesh = new THREE.Mesh(geo, material);
+    mesh.position.set(0, y, z);
+    plumeGroup.add(mesh);
+    plumeMaterials.push({ material, baseOpacity });
+  }
+  for (let j = 0; j < 6; j++) {
+    const a = (j * pi) / 3;
+    addJet(0.32, 0.06, 3.6, 0.58, 1.35, 1.85, 0.72, S(a) * 0.83, -C(a) * 0.83);
+  }
+  addJet(0.56, 0.05, 13.5, 0.62, 1.55, 2.0, 0.65);
+  addJet(1.16, 0.22, 23.0, 0.34, 1.95, 2.25, 0.2);
+
   const center = new THREE.Vector3(),
-    pt = new THREE.Vector3();
+    cruiseEuler = new THREE.Euler(),
+    cruiseQuat = new THREE.Quaternion(),
+    warpQuat = new THREE.Quaternion(),
+    warpForward = new THREE.Vector3(),
+    warpSide = new THREE.Vector3(),
+    warpUp = new THREE.Vector3(),
+    warpUpHint = new THREE.Vector3(-0.18, 0.96, 0.22).normalize(),
+    warpBasis = new THREE.Matrix4(),
+    liveForward = new THREE.Vector3(),
+    plumeBlue = new THREE.Color(0x9fd4ff),
+    plumeAmber = new THREE.Color(0xffb56b),
+    plumeWarp = new THREE.Color(0xc8e8ff);
   function frame(now: number) {
     raf = 0;
     if (disposed || document.hidden) return;
@@ -789,14 +907,19 @@ gl_FragColor=vec4(a,1.);}
     }
     let u = z * z * (3 - 2 * z);
     wide += ((broad ? 1 : 0) - wide) * (stop ? 1 : Math.min(1, dt * 4));
-    if (fluid) key.intensity = 4.4;
-    if (!fluid) {
-      const { speed, distance } = route.step(
+    let speed = 0,
+      distance = 0,
+      turn = 0;
+    if (fluid) {
+      warping = false;
+      key.intensity = 4.4;
+    } else {
+      ({ speed, distance, turn } = route.step(
         dt,
         stop,
         !mode && !z && !eventType,
-      );
-      warping = speed > 0;
+      ));
+      warping = speed > 0 || turn > 0;
       const region = route.sector(),
         nextRegion = (region + 1) % rimColors.length;
       rim.color.copy(rimColors[region]).lerp(rimColors[nextRegion], distance);
@@ -804,8 +927,50 @@ gl_FragColor=vec4(a,1.);}
       key.intensity =
         4.4 -
         2.4 * (region === 4 ? 1 - distance : nextRegion === 4 ? distance : 0);
-      sky(w, h, speed, distance);
-      if (!speed) encounter(w, h);
+    }
+
+    // Orient the ship before painting the sky so the warp vanishing point matches
+    // the exact 3D heading of the bow and thrusters at every frame.
+    let terminal = active === 4;
+    cruiseEuler.set(
+      0.22 * (1 - u) + 0.09,
+      0.44 * (1 - u) + 0.06 + 0.045 * S(t * 0.17),
+      (0.26 + 0.04 * S(t * 0.11)) * (1 - u) + 0.025,
+    );
+    if (terminal)
+      cruiseEuler.set(
+        cruiseEuler.x * (1 - u),
+        cruiseEuler.y * (1 - u),
+        cruiseEuler.z * (1 - u),
+      );
+    cruiseQuat.setFromEuler(cruiseEuler);
+    const tanHalfFov = Math.tan((cam.fov * pi) / 360);
+    const vpU = m ? 0.82 : 0.88,
+      vpV = m ? 0.25 : 0.34;
+    warpForward
+      .set((vpU * 2 - 1) * tanHalfFov * aspect, (1 - vpV * 2) * tanHalfFov, -1)
+      .normalize();
+    warpSide.crossVectors(warpForward, warpUpHint).normalize();
+    warpUp.crossVectors(warpSide, warpForward).normalize();
+    warpBasis.makeBasis(warpForward, warpUp, warpSide);
+    warpQuat.setFromRotationMatrix(warpBasis);
+    const align = turn * (1 - u);
+    model.quaternion.copy(cruiseQuat).slerp(warpQuat, align);
+
+    liveForward.set(1, 0, 0).applyQuaternion(model.quaternion);
+    const vz = Math.max(0.25, -liveForward.z);
+    const vpX =
+      speed > 0.001
+        ? w * (0.5 + liveForward.x / vz / (2 * tanHalfFov * aspect))
+        : w * vpU;
+    const vpY =
+      speed > 0.001
+        ? h * (0.5 - liveForward.y / vz / (2 * tanHalfFov))
+        : h * vpV;
+
+    if (!fluid) {
+      sky(w, h, speed, distance, vpX, vpY, turn);
+      if (!speed && !turn) encounter(w, h);
     }
     if (route.sector() === 4 && !fluid && !z) {
       c.save();
@@ -839,25 +1004,12 @@ gl_FragColor=vec4(a,1.);}
     if (!loaded) return;
     key.intensity *= 1 - 0.5 * u;
     rim.intensity = 3 - 2.1 * u;
-    model.rotation.set(
-      0.22 * (1 - u) + 0.09,
-      0.44 * (1 - u) + 0.06 + 0.045 * S(t * 0.17),
-      (0.26 + 0.04 * S(t * 0.11)) * (1 - u) + 0.025,
-    );
-    let terminal = active === 4;
-
-    if (terminal)
-      model.rotation.set(
-        model.rotation.x * (1 - u),
-        model.rotation.y * (1 - u),
-        model.rotation.z * (1 - u),
-      );
     center
       .set(windows[active], 0, terminal ? 1.6043 : 1.642)
       .applyQuaternion(model.quaternion);
     let dist = Math.max(34, 18 / (m ? 0.52 : 0.32) / aspect);
 
-    dist *= 1 + wide * (m ? 0.84 : 1.3);
+    dist *= (1 + wide * (m ? 0.84 : 1.3)) * (1 - 0.14 * align);
     let range = dist * Math.pow(near / dist, u);
     const nearPlane = Math.max(0.008, range * 0.095);
     if (cam.near !== nearPlane) {
@@ -901,28 +1053,38 @@ gl_FragColor=vec4(a,1.);}
       renderer.autoClear = false;
       renderer.clearDepth();
     }
-    drive.material.opacity = (1 - u) * 0.64;
+    const plumeAlpha = Math.max(0, 1 - u * 2.5);
+    plumeGroup.visible = !fluid && plumeAlpha > 0.001;
+    if (plumeGroup.visible) {
+      const region = route.sector(),
+        nextRegion = (region + 1) % rimColors.length;
+      const amberWeight =
+        region === 4 ? 1 - distance : nextRegion === 4 ? distance : 0;
+      plumeUniforms.clock.value = t;
+      plumeUniforms.color.value
+        .copy(plumeBlue)
+        .lerp(plumeAmber, amberWeight)
+        .lerp(plumeWarp, speed * 0.65);
+      plumeGroup.scale.set(
+        1 + 0.35 * turn + 1.15 * speed,
+        1 + 0.14 * speed,
+        1 + 0.14 * speed,
+      );
+      const boost = 1 + 0.25 * turn + 0.65 * speed;
+      for (const { material, baseOpacity } of plumeMaterials) {
+        material.uniforms.opacity.value = Math.min(
+          1,
+          baseOpacity * plumeAlpha * boost,
+        );
+      }
+      drive.material.color.copy(plumeUniforms.color.value);
+    }
+    drive.material.opacity =
+      (1 - u) * Math.min(1, 0.64 + 0.2 * turn + 0.32 * speed);
+    const driveSize = 3.7 * (1 + 0.15 * turn + 0.3 * speed);
+    drive.scale.set(driveSize, driveSize, 1);
     renderer.render(scene, cam);
     renderer.autoClear = true;
-    if (!fluid && u < 0.4) {
-      pt.set(-9.52, 0, 0).applyQuaternion(model.quaternion).project(cam);
-      let x = (w * (1 + pt.x)) / 2,
-        y = (h * (1 - pt.y)) / 2;
-      c.save();
-      c.translate(x, y);
-      c.rotate(-0.36);
-      c.globalAlpha = 1 - u * 2.5;
-      glow(
-        c,
-        0,
-        0,
-        w * 0.041,
-        route.sector() === 4 ? "#ffb56bc4" : "#afdaffb8",
-      );
-      c.scale(1, 0.055);
-      glow(c, -w * 0.04, 0, w * 0.23, "#abd5ff75");
-      c.restore();
-    }
   }
 
   function invalidate() {
