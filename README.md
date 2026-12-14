@@ -8,7 +8,7 @@ It is a high-performance, interactive experience built with modern web technolog
 
 The homepage opens aboard **Meridian**, an original Blender-built ship. Choose a project to approach its observation window, then use the repository or demo button. **Fleet** pulls back, **Ship** brings the hull closer and **Warp** travels to another region. Pause stops animation. Reduced motion starts paused and keeps navigation instant.
 
-**Terminal** opens the ship’s service console. Try `help`, `scan` or `open hortiplanner`. **Blueprint** restores the previous site, including both colour schemes and the original terminal with its flock.
+**Terminal** opens the ship’s service console. Try `help`, `scan` or `open hortiplanner`. The previous **Blueprint** view remains accessible via `?view=blueprint`, including both colour schemes and the original terminal with its flock.
 
 ### Blueprint mode
 

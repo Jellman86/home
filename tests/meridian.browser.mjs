@@ -99,9 +99,8 @@ try {
       "Controls outside or covered at " + width + "x" + height,
     );
   }
-  await click("Blueprint");
-  await click("Return to ship");
-  await page.waitForSelector("button.warp:enabled");
+  assert.match(await page.locator("h1").first().textContent(), /^Jellman86\b/);
+  assert.equal(await page.getByRole("button", { name: /Blueprint/i }).count(), 0);
   await page.close();
 
   const fallback = await openPage(true);

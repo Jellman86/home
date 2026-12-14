@@ -5,8 +5,7 @@
   import type { mountScene } from "./scene";
   import Terminal from "$lib/components/themes/Terminal.svelte";
 
-  let { data, onClassic }: { data: PortfolioData; onClassic: () => void } =
-    $props();
+  let { data }: { data: PortfolioData } = $props();
   let sky: HTMLCanvasElement,
     space: HTMLCanvasElement,
     terminalButton: HTMLButtonElement;
@@ -152,13 +151,12 @@
         </svg>
       </button>
     {/if}
-    <button class="utility" onclick={onClassic}>Blueprint</button>
   </header>
 
   <main>
     {#if mode !== 4}
       <article>
-        <h1>Jailman86<span class="sr-only"> · {data.name}</span></h1>
+        <h1>Jellman86<span class="sr-only"> · {data.name}</span></h1>
         <nav aria-label="Explore projects">
           {#each projects as project, i}
             {#if project}
