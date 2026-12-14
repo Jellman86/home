@@ -4,7 +4,7 @@
     import { base } from '$app/paths';
     import type { PortfolioData } from '$lib/types';
 
-    let { data, onInteraction }: { data: PortfolioData, onInteraction?: (point?: {x: number, y: number}) => void } = $props();
+    let { data, onInteraction, onFlight, active=true, canJump=true }: { active?: boolean; canJump?: boolean; onFlight?: (target: number) => void, data: PortfolioData, onInteraction?: (point?: {x: number, y: number}) => void } = $props();
 
     let position = $state({ x: 0, y: 0 });
     let isDragging = $state(false);
@@ -195,7 +195,9 @@ Repo: https://github.com/Jellman86/hortiplanner`;
         position.y = e.clientY - dragOffset.y;
     }
 
-    function handleMouseUp() {
+    function handleMouseUp(e: MouseEvent) {
+        if (active && e.target === terminalContentRef && window.getSelection()?.isCollapsed) inputRef?.focus();
+        if (!isDragging) return;
         isDragging = false;
         if (!isMinimized) inputRef?.focus();
     }
@@ -228,6 +230,8 @@ Repo: https://github.com/Jellman86/hortiplanner`;
                 }
             }
         } else if (e.key === 'Enter') {
+            // A command may move focus to a button before this keydown bubbles.
+            e.preventDefault();
             const cmd = commandInput.trim();
             if (!cmd) {
                 pushHistory({ cmd: "", output: "", type: 'text' });
@@ -240,15 +244,50 @@ Repo: https://github.com/Jellman86/hortiplanner`;
             historyIndex = -1;
             tempInput = "";
 
-            const args = cmd.split(' ');
+            const args = cmd.split(/\s+/);
             const mainCmd = args[0].toLowerCase();
             
             let output: string | any = "";
             let type: 'text' | 'component' | 'privacy' = 'text';
 
+            const flight = cmd.toLowerCase();
+            if (onFlight && ['jump 8472', '8472', 'fluidic space', 'jump fluidic'].includes(flight)) {
+                commandInput = '';
+                pushHistory({cmd,output:canJump?'Signal 8472 logged.':'Transit requires WebGL. Your shell remains available.'});
+                if (canJump) onFlight(5);
+                return;
+            }
+            if (onFlight && mainCmd === 'open') {
+                const deck = ['ya-wamf','optimisarr','hortiplanner'].indexOf(args[1]?.toLowerCase());
+                if (deck >= 0) {
+                    commandInput = '';
+                    onFlight(deck + 1);
+                    return;
+                }
+            }
             switch (mainCmd) {
+                case 'open':
+                    output = 'Usage: open ya-wamf | optimisarr | hortiplanner';
+                    break;
+                case 'jump':
+                    output = 'Usage: jump <signal>. Type scan to search.';
+                    break;
+                case 'scan':
+                    output = onFlight ? '8472   Wave pressure in vacuum. Try jump 8472.' : 'Scanner available aboard Meridian.';
+                    break;
+                case '42':
+                    output = 'The question is still compiling.';
+                    break;
+                case 'status':
+                    output = 'Hull sealed. Three decks online.';
+                    break;
+                case 'tea':
+                case 'tea,':
+                    output = 'Replicator offline. Kettle available on deck 3.';
+                    break;
                 case 'help':
                     output = "Available commands:\n  help     Show this help message\n  clear    Clear terminal history\n  ls       List links/files\n  cat      Read file content (bio.txt, hortiplanner.md, privacy.txt)\n  privacy  Show privacy policy summary and link\n  whoami   Display current user\n  date     Show current system time\n  sudo     Execute a command as another user\n  ./upload-file.sh Upload decryption key (.pem, .key)\n  ./send-message.sh \"Your Message\" Send message to Scott\n  exit     Close the terminal session\n  neofetch System info\n  pownet   Display branding";
+                    if (onFlight) output += "\n  scan     Search for signals\n  open     Visit a project by name";
                     break;
                 case 'clear':
                     history = [];
@@ -331,6 +370,7 @@ Repo: https://github.com/Jellman86/hortiplanner`;
                     output = new Date().toString();
                     break;
                 case 'exit':
+                    if (onFlight) { commandInput = ''; onFlight(0); return; }
                     isMinimized = true;
                     output = "Session closed.";
                     break;
@@ -396,7 +436,10 @@ Repo: https://github.com/Jellman86/hortiplanner`;
 
     // Focus the prompt once after mount (avoids `autofocus` a11y warning).
     $effect(() => {
-        if (!isMinimized) queueMicrotask(() => inputRef?.focus());
+        if (active && !isMinimized) void tick().then(() => {
+            inputRef?.focus({preventScroll: true});
+            if(terminalContentRef) terminalContentRef.scrollTop=terminalContentRef.scrollHeight;
+        });
     });
 </script>
 
@@ -410,7 +453,7 @@ Repo: https://github.com/Jellman86/hortiplanner`;
         ondragover={handleDragOver}
         ondragleave={handleDragLeave}
         ondrop={handleDrop}
-        role="application"
+        role="region" aria-label="Command console"
         tabindex="-1"
     >
         <!-- Drag & Drop Overlay -->
@@ -471,6 +514,7 @@ Repo: https://github.com/Jellman86/hortiplanner`;
             </div>
         {/if}
 
+        {#if !onFlight}
         <!-- Title Bar -->
         <div 
             class="bg-[#222] px-4 py-2 flex justify-between items-center cursor-grab active:cursor-grabbing select-none border-b border-white/5 h-10"
@@ -493,26 +537,29 @@ Repo: https://github.com/Jellman86/hortiplanner`;
             </div>
         </div>
 
+        {/if}
         {#if !isMinimized}
         <div 
             bind:this={terminalContentRef}
             class="flex-1 p-6 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-transparent" 
             transition:slide={{ duration: 200 }}
-            onclick={() => inputRef && inputRef.focus()}
-            role="button"
-            tabindex="0"
-            onkeydown={() => {}}
+            role="region"
+            aria-label="Terminal output and prompt"
+
         >
+            {#if onFlight && history.length === 1 && !history[0].cmd}
+                <p class="text-amber-200">One signal awaits review. Try scan.</p>
+            {/if}
             {#each history as item}
                 <div class="mb-2">
                     {#if item.cmd !== null && item.cmd !== undefined && (item.cmd !== '' || item.output === '')}
                     <div class="flex gap-2">
-                        <span class="text-[#8ae234] font-bold">scott@pownet</span><span class="text-white">:</span><span class="text-[#729fcf] font-bold">~</span><span class="text-white">$</span>
+                        <span class="text-[#8ae234] font-bold">{onFlight ? "ship" : "scott@pownet"}</span><span class="text-white">:</span><span class="text-[#729fcf] font-bold">~</span><span class="text-white">$</span>
                         <span>{item.cmd}</span>
                     </div>
                     {/if}
                     {#if item.output}
-                        <div class="pl-0 mt-1 text-gray-300 whitespace-pre-wrap leading-relaxed">
+                        <div class:ascii={["neofetch","pownet","cowsay"].includes((item.cmd || "").split(" ")[0])} class="pl-0 mt-1 text-gray-300 whitespace-pre-wrap leading-relaxed">
                             {#if item.type === 'component'}
                                 <div class="flex flex-col gap-1">
                                     {#each item.output as link}
@@ -554,9 +601,10 @@ Repo: https://github.com/Jellman86/hortiplanner`;
 
             <!-- Input Line -->
             <div class="flex gap-2 items-center">
-                <span class="text-[#8ae234] font-bold">scott@pownet</span><span class="text-white">:</span><span class="text-[#729fcf] font-bold">~</span><span class="text-white">$</span>
+                <span class="text-[#8ae234] font-bold">{onFlight ? "ship" : "scott@pownet"}</span><span class="text-white">:</span><span class="text-[#729fcf] font-bold">~</span><span class="text-white">$</span>
                 <div class="relative flex-1">
                     <input 
+                        aria-label="Terminal command"
                         bind:this={inputRef}
                         bind:value={commandInput}
                         onkeydown={handleKeydown}
@@ -581,6 +629,7 @@ Repo: https://github.com/Jellman86/hortiplanner`;
 </div>
 
 <style>
+    .ascii {white-space:pre; overflow:auto;}
     .scrollbar-thin::-webkit-scrollbar { width: 8px; }
     .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
     .scrollbar-thin::-webkit-scrollbar-thumb { background-color: #444; border-radius: 4px; border: 2px solid #000; }

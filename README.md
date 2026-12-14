@@ -6,7 +6,11 @@ It is a high-performance, interactive experience built with modern web technolog
 
 ## 📌 Current Project Status
 
-The site rests on a GPU spiral galaxy simulation with link-driven scene transitions:
+The homepage opens aboard **Meridian**, an original Blender-built ship. Choose a project to approach its observation window, then use the repository or demo button. **Fleet** pulls back, **Ship** brings the hull closer and **Warp** travels to another region. Pause stops animation. Reduced motion starts paused and keeps navigation instant.
+
+**Terminal** opens the ship’s service console. Try `help`, `scan` or `open hortiplanner`. **Blueprint** restores the previous site, including both colour schemes and the original terminal with its flock.
+
+### Blueprint mode
 
 *   **GPU Galaxy Sky** is the default backdrop on the Blueprint theme, with dark-sky starlight and an ink-on-paper chart palette in Blueprint light mode.
 *   **Link-Driven Backgrounds**: Hovering or focusing **YA-WAMF** swaps to the 3D boid flock, **Optimisarr** quantises the flock into video macroblocks, and **Hortiplanner** opens a living botanical glasshouse with growing rosemary, sweet pea, salvia, and fern specimens.

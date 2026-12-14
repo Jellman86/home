@@ -1,5 +1,7 @@
 <script lang="ts">
-    import { onMount } from 'svelte';
+
+    import { replaceState } from '$app/navigation';
+    import { page } from '$app/state';
     import { base } from '$app/paths';
     import BoidBackground from '$lib/components/BoidBackground.svelte';
     import HortiplannerPresence from '$lib/components/HortiplannerPresence.svelte';
@@ -7,6 +9,17 @@
     import Terminal from '$lib/components/themes/Terminal.svelte';
     import type { PortfolioData } from '$lib/types';
     
+    import Meridian from '$lib/meridian/Meridian.svelte';
+    let classic = $state(false);
+    function setClassic(enabled: boolean) {
+        classic = enabled;
+        const url = new URL(location.href);
+        if (enabled) url.searchParams.set('view','blueprint');
+        else url.searchParams.delete('view');
+        replaceState(url, page.state);
+    }
+    $effect(() => { classic = new URL(location.href).searchParams.get('view') === 'blueprint'; });
+
     // --- Configuration ---
     const themes = {
         blueprint: { 
@@ -79,7 +92,7 @@
     // What Safari paints its status bar and toolbar with. The dark Blueprint
     // theme sits under the galaxy's scrim, so its chrome is darker than its
     // nominal background; the others are their own colour.
-    let chromeColor = $derived(currentTheme === 'blueprint' ? '#0a1026' : themes[currentTheme].bg);
+    let chromeColor = $derived(!classic ? '#05070a' : currentTheme === 'blueprint' ? '#0a1026' : themes[currentTheme].bg);
     let clockNow = $state(0);
     // A link can nominate a background; hovering or focusing it swaps the scene.
     let activeLinkLabel = $state<string | null>(null);
@@ -202,7 +215,8 @@
         };
     });
 
-    onMount(() => {
+    $effect(() => {
+        if (!classic) return;
         let raf = 0;
         const tick = () => {
             clockNow = performance.now();
@@ -237,6 +251,9 @@
     <meta name="theme-color" content={chromeColor} />
 </svelte:head>
 
+{#if !classic}
+    <Meridian data={portfolioData} onClassic={() => setClassic(true)} />
+{:else}
 <div class="relative min-h-screen w-full overflow-hidden transition-colors duration-1000" style="background-color: {backgroundColor}">
     <!-- WebGL Background Layer -->
     {#key boidLayerKey}
@@ -289,6 +306,7 @@
     <!-- Theme Switcher & Stats -->
     <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3 pointer-events-auto">
         
+        <button class="rounded-full border px-4 py-2 text-xs font-mono backdrop-blur-md focus-visible:outline-2 {statsColors}" onclick={() => setClassic(false)}>Return to ship</button>
         <!-- OS Switcher (Blueprint <-> Terminal) -->
         <button 
             class="flex items-center justify-center w-10 h-10 rounded-full backdrop-blur-md border shadow-lg transition-all active:scale-95 
@@ -370,6 +388,7 @@
     </div>
 </div>
 
+{/if}
 <style>
     :global(body) {
         margin: 0;

@@ -15,6 +15,15 @@ The site is built as a prerendered **SvelteKit** static site (`@sveltejs/adapter
 
 ## 🧩 Component Structure
 
+### Meridian
+
+The default view lives in `src/lib/meridian`. The Svelte component owns navigation and the terminal session. Its Three.js renderer uses a single camera for the GLB hull and the rooms inside it. The three project windows are 0.0532 model units across, approximately 1.32 m on a 500 m ship. The floating-point near plane follows camera distance. Each room is built on its first approach. Only the media lab monitor uses a display texture.
+
+- Rebuild the ship with Blender 5.3 and Node using `sh art/meridian/export.sh`. The Blender script starts from an empty background scene and writes the editable source and an intermediate GLB. The export script packs the runtime asset with Meshopt.
+- Regenerate the four original starfield backgrounds with `uv run --with numpy --with pillow art/meridian/regions.py`. These are authored fields of procedural noise, with no external game imagery or runtime image requests to third parties.
+- For QA, check the room views from both camera distances, terminal history after a signal jump, a full warp circuit, reduced motion, and the no-WebGL fallback. Check phone portrait and landscape, including keyboard focus. The camera and voyage tests run under Node 20 using the same TypeScript transpilation as the galaxy tests.
+- The header opens the previous site at `?view=blueprint`. Switching views disposes the previous renderer. A terminal session is retained between ship destinations and discarded on leaving Meridian.
+
 ### 1. The Background Layer (`BoidBackground.svelte`)
 This is the heavy lifter. It manages:
 - **WebGL Lifecycle**: Initializing the Scene, Camera, and Renderer.
@@ -100,3 +109,7 @@ When the user types, boids transition from the "Flock" state to the "Observer" s
 - **`gh` CLI**: Use this to check build statuses (`gh run list`).
 - **Vite `define`**: Used to pass server-side or build-time data (like the git hash) to the client-side code.
 - **Diagnostics System**: A built-in tool accessible via the UI to debug WebGL state. It logs buffer data and overrides materials to isolate geometry, lighting, and attribute issues.
+
+### Meridian browser checks
+
+Run `npx playwright install chromium` once, then `npm run build` and `npm run preview`. In a second shell run `npm run test:browser`. Set `BROWSER_CHANNEL=chrome` to use installed Chrome or `SITE_URL` to test a deployed build. The test uses reduced motion for reproducibility. Also check moving warp trails and the transition into a room manually.
