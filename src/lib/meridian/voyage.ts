@@ -33,7 +33,7 @@ export function voyage(
     elapsed = 0,
     idle = 0,
     pending = false,
-    delay = 115;
+    delay = 45;
   let requested = false;
   const maps = destinations.map((name, i) => {
     if (!i) return null;
@@ -61,11 +61,26 @@ export function voyage(
         pending = false;
         elapsed = 0;
         idle = 0;
-        delay = 125 + Math.random() * 115;
+        delay = 50 + Math.random() * 45;
         notify(destinations[sector]);
       }
     }
     return crossing(elapsed);
+  }
+  /** Where a region's image falls: left, top, width and height as shares of the page. */
+  function frame(id: number, w: number, h: number, time: number): [number, number, number, number] | null {
+    const image = maps[id];
+    if (!image?.naturalWidth) return null;
+    const scale =
+      Math.max(w / image.naturalWidth, h / image.naturalHeight) * 1.14;
+    const dw = scale * image.naturalWidth,
+      dh = scale * image.naturalHeight;
+    return [
+      ((w - dw) * (0.72 + 0.06 * Math.sin(time * 0.029))) / w,
+      ((h - dh) * (0.5 + 0.2 * Math.sin(time * 0.023))) / h,
+      dw / w,
+      dh / h,
+    ];
   }
   function paint(
     c: CanvasRenderingContext2D,
@@ -75,27 +90,20 @@ export function voyage(
     distance: number,
   ) {
     const id = distance < 0.5 ? sector : (sector + 1) % destinations.length;
-    const alpha = Math.abs(2 * distance - 1);
-    const image = maps[id];
-    c.globalAlpha = alpha;
-    if (!image?.naturalWidth) return true;
-    const scale =
-      Math.max(w / image.naturalWidth, h / image.naturalHeight) * 1.14;
-    const dw = scale * image.naturalWidth,
-      dh = scale * image.naturalHeight;
-    c.drawImage(
-      image,
-      (w - dw) * (0.72 + 0.06 * Math.sin(time * 0.029)),
-      (h - dh) * (0.5 + 0.2 * Math.sin(time * 0.023)),
-      dw,
-      dh,
-    );
+    c.globalAlpha = Math.abs(2 * distance - 1);
+    const place = frame(id, w, h, time);
+    if (!place) return true;
+    c.drawImage(maps[id]!, place[0] * w, place[1] * h, place[2] * w, place[3] * h);
     return false;
   }
   return {
     depart,
     step,
     paint,
+    frame,
+    /** The region image, once it has arrived. */
+    image: (id: number) => (maps[id]?.naturalWidth ? maps[id] : null),
+    moving: () => pending,
     sector: () => sector,
     destroy() {
       for (const map of maps) if (map) map.onload = map.onerror = null;

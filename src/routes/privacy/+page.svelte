@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { base } from '$app/paths';
 
-	const lastUpdated = '5 December 2026';
+	const lastUpdated = '22 December 2026';
 
 	$effect(() => {
 		document.documentElement.style.backgroundColor = '#0a1026';
@@ -128,8 +128,14 @@
 							<li>
 								<strong>External assets:</strong> Site fonts (<code class="mono-chip">Space Grotesk</code>
 								and <code class="mono-chip">JetBrains Mono</code>) and project icons are self-hosted with
-								the site. The only third-party asset fetched on page load is the home page portrait image
-								from GitHub Avatars (<code class="mono-chip">avatars.githubusercontent.com</code>).
+								the site. The home page asks GitHub
+								(<code class="mono-chip">api.github.com</code>) for the latest release of each project.
+								Pointing at or opening the YA-WAMF deck asks the owner&rsquo;s own bird feeder
+								(<code class="mono-chip">yetanotherwhosatmyfeeder.pownet.uk</code>, served through Cloudflare) for
+								recent visitors, and choosing a bird loads its photo from there. The Blueprint view loads a
+								portrait from GitHub Avatars (<code class="mono-chip">avatars.githubusercontent.com</code>).
+								Each of these receives your IP address and browser details, as any web request does.
+								No cookies or identifiers are sent with them.
 							</li>
 							<li>
 								<strong>Client-side features:</strong> The background simulations and interactive

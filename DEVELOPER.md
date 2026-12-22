@@ -17,12 +17,22 @@ The site is built as a prerendered **SvelteKit** static site (`@sveltejs/adapter
 
 ### Meridian
 
-The default view lives in `src/lib/meridian`. The Svelte component owns navigation and the terminal session. Its Three.js renderer uses a single camera for the GLB hull and the rooms inside it. The three project windows are 0.0532 model units across, approximately 1.32 m on a 500 m ship. The floating-point near plane follows camera distance. Each room is built on its first approach. Only the media lab monitor uses a display texture.
+The default view lives in `src/lib/meridian`. `Meridian.svelte` owns navigation, live data and the terminal session. `scene.ts` renders the ship, sky and camera moves. `bay.ts` renders the window surround and one room in a second scene measured in metres, using a camera matched to the ship's and a stencil so the room is only drawn through its window. The windows are 0.0532 model units across, approximately 1.32 m on a 500 m ship.
 
-- Rebuild the ship with Blender 5.3 and Node using `sh art/meridian/export.sh`. The Blender script starts from an empty background scene and writes the editable source and an intermediate GLB. The export script packs the runtime asset with Meshopt.
+- `aviary.ts`, `lab.ts` and `glasshouse.ts` each return a `Room` (`room.ts`). Rooms are built on first use and share one set of lights, so switching never recompiles shaders.
+- `birds.ts` lofts each bird from a body profile and paints plumage from field marks. Add a species by adding a `plumages` entry keyed by scientific name. Species without a model still appear in the list.
+- `feeder.ts`, `releases.ts`, `almanac.ts` and `encode.ts` hold the testable logic. `savedSpecies` is the offline list; refresh it and `savedOn` together.
+- A new outside host must be added to `/privacy`; a test enforces this for the feeder and release modules.
+- Birdsong licences are in `static/audio/CREDITS.txt`.
+
+- `events.ts` decides what can happen outside, how often and in which region. It has no rendering, so `tests/events.test.mjs` covers it directly. Add an event there, then give it a maker in `encounters.ts`.
+- `encounters.ts` builds passing objects in the ship's own scene, so they share its light and can cross in front of or behind the hull. Positions are given as a point on the page and a depth, measured from the exterior camera.
+- `worlds.ts` draws one main world per region. Each is a single quad whose shader traces rays against spheres, rings or a black hole. Placement differs for wide and narrow pages.
+- `art/meridian/traffic.py` models the hauler, wreck, probe, whale and petunias. They load on the first event that needs them. Pass `-- --proof <folder>` to render a still of each. `parts.py` holds the shared modelling helpers.
+- Rebuild the ship and supply craft with Blender 5.3 and Node using `sh art/meridian/export.sh`. The Blender script starts from an empty background scene and writes the editable source and an intermediate GLB. The export script packs the runtime asset with Meshopt.
 - Regenerate the four original starfield backgrounds with `uv run --with numpy --with pillow art/meridian/regions.py`. These are authored fields of procedural noise, with no external game imagery or runtime image requests to third parties.
 - For QA, check the room views from both camera distances, terminal history after a signal jump, a full warp circuit, reduced motion, and the no-WebGL fallback. Check phone portrait and landscape, including keyboard focus. The camera and voyage tests run under Node 20 using the same TypeScript transpilation as the galaxy tests.
-- The header opens the previous site at `?view=blueprint`. Switching views disposes the previous renderer. A terminal session is retained between ship destinations and discarded on leaving Meridian.
+- The previous site is at `?view=blueprint`. Switching views disposes the previous renderer. A terminal session is retained between ship destinations and discarded on leaving Meridian.
 
 ### 1. The Background Layer (`BoidBackground.svelte`)
 This is the heavy lifter. It manages:

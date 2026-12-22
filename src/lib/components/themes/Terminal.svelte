@@ -4,7 +4,7 @@
     import { base } from '$app/paths';
     import type { PortfolioData } from '$lib/types';
 
-    let { data, onInteraction, onFlight, active=true, canJump=true }: { active?: boolean; canJump?: boolean; onFlight?: (target: number) => void, data: PortfolioData, onInteraction?: (point?: {x: number, y: number}) => void } = $props();
+    let { data, onInteraction, onFlight, active=true, onCommand, canJump=true }: { active?: boolean; canJump?: boolean; onCommand?: (command: string) => string | null; onFlight?: (target: number) => void, data: PortfolioData, onInteraction?: (point?: {x: number, y: number}) => void } = $props();
 
     let position = $state({ x: 0, y: 0 });
     let isDragging = $state(false);
@@ -257,6 +257,14 @@ Repo: https://github.com/Jellman86/hortiplanner`;
                 if (canJump) onFlight(5);
                 return;
             }
+            const reply = onCommand?.(flight);
+            if (reply) {
+                commandInput = '';
+                pushHistory({ cmd, output: reply, type: 'text' });
+                await tick();
+                if (terminalContentRef) terminalContentRef.scrollTop = terminalContentRef.scrollHeight;
+                return;
+            }
             if (onFlight && mainCmd === 'open') {
                 const deck = ['ya-wamf','optimisarr','hortiplanner'].indexOf(args[1]?.toLowerCase());
                 if (deck >= 0) {
@@ -273,7 +281,7 @@ Repo: https://github.com/Jellman86/hortiplanner`;
                     output = 'Usage: jump <signal>. Type scan to search.';
                     break;
                 case 'scan':
-                    output = onFlight ? '8472   Wave pressure in vacuum. Try jump 8472.' : 'Scanner available aboard Meridian.';
+                    output = onFlight ? '8472   Wave pressure in vacuum. Try jump 8472.\n----   Something in deck 1 that is not on the feeder list.\n2001   Large, black, silent. Asking HAL to open the pod bay doors may help.' : 'Scanner available aboard Meridian.';
                     break;
                 case '42':
                     output = 'The question is still compiling.';
@@ -287,7 +295,7 @@ Repo: https://github.com/Jellman86/hortiplanner`;
                     break;
                 case 'help':
                     output = "Available commands:\n  help     Show this help message\n  clear    Clear terminal history\n  ls       List links/files\n  cat      Read file content (bio.txt, hortiplanner.md, privacy.txt)\n  privacy  Show privacy policy summary and link\n  whoami   Display current user\n  date     Show current system time\n  sudo     Execute a command as another user\n  ./upload-file.sh Upload decryption key (.pem, .key)\n  ./send-message.sh \"Your Message\" Send message to Scott\n  exit     Close the terminal session\n  neofetch System info\n  pownet   Display branding";
-                    if (onFlight) output += "\n  scan     Search for signals\n  open     Visit a project by name";
+                    if (onFlight) output += "\n  scan     Search for signals\n  open     Visit a project by name\n  warp     Travel to the next region\n  events   What can be met outside: comet, convoy, supernova\n  time     Set ship time: time 21, or time live\n  season   Replant deck 3: season summer, or season live\n  credits  Who recorded the birdsong";
                     break;
                 case 'clear':
                     history = [];

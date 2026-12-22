@@ -6,9 +6,18 @@ It is a high-performance, interactive experience built with modern web technolog
 
 ## 📌 Current Project Status
 
-The homepage opens aboard **Meridian**, an original Blender-built ship. Choose a project to approach its observation window, then use the repository or demo button. **Fleet** pulls back, **Ship** brings the hull closer and **Warp** travels to another region. Pause stops animation. Reduced motion starts paused and keeps navigation instant.
+The homepage opens aboard **Meridian**, an original Blender-built ship that runs on real data. Choose a project, or a light on the hull, to look into its room. Move the pointer over the window to look around inside.
 
-**Terminal** opens the ship’s service console. Try `help`, `scan` or `open hortiplanner`. The previous **Blueprint** view remains accessible via `?view=blueprint`, including both colour schemes and the original terminal with its flock.
+Each region outside has a world of its own, from a backlit Saturn to a black hole that bends the nebula behind it. Comets, convoys, wrecks and stranger things pass at random. Select one to hear about it, use the button beside **Warp** to bring on the next, or type `events` in the terminal.
+
+*   **Aviary (YA-WAMF)**: life-size models of the species seen at the real feeder in the past week, shared out by number of visits. Choose one to bring it forward and see its latest photo. A saved list is used, and labelled, when the feeder cannot be reached.
+*   **Media lab (Optimisarr)**: your browser re-encodes a frame, measures it and keeps or rejects the result.
+*   **Glasshouse (Hortiplanner)**: plants for the current UK season with sample nursery records.
+*   **Supply craft** dock when a project has had a release in the past 30 days. Room light follows the sun in the UK.
+
+**Closer** and **Wider** change the exterior view, **Warp** travels to another region, and sound is off until asked for. Reduced motion starts paused and keeps navigation instant.
+
+**Terminal** opens the ship’s service console. Try `help`, `scan`, `time 21` or `season summer`. The previous **Blueprint** view remains accessible via `?view=blueprint`, including both colour schemes and the original terminal with its flock.
 
 ### Blueprint mode
 

@@ -1,0 +1,12 @@
+Birdsong in the aviary. Both recordings were trimmed, filtered and levelled,
+and the edited files are shared under the same licences.
+
+robin.mp3
+  "Erithacus rubecula - European Robin - XC114615" by Jonathon Jongsma
+  CC BY-SA 3.0  https://creativecommons.org/licenses/by-sa/3.0/
+  https://commons.wikimedia.org/wiki/File:Erithacus_rubecula_-_European_Robin_-_XC114615.ogg
+
+blackbird.mp3
+  "Amselrp" by Anton
+  CC BY-SA 2.5  https://creativecommons.org/licenses/by-sa/2.5/
+  https://commons.wikimedia.org/wiki/File:Amselrp.ogg

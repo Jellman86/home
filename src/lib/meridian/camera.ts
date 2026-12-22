@@ -21,8 +21,8 @@ export function framing(width: number, height: number, terminal: boolean) {
         0.132 / (((0.573 * width) / height) * (narrow ? 0.82 : 0.64)),
       )
     : Math.max(
-        0.135,
-        portWidth / (((0.573 * width) / height) * (narrow ? 0.73 : 0.46)),
+        0.118,
+        portWidth / (((0.573 * width) / height) * (narrow ? 0.8 : 0.54)),
       );
   return { narrow, range };
 }

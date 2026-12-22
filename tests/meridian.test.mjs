@@ -105,7 +105,7 @@ test("flight time counts only exterior time and allows interruption", () => {
     () => {},
     () => ({}),
   );
-  for (let i = 0; i < 116; i++) route.step(1, false, true);
+  for (let i = 0; i < 46; i++) route.step(1, false, true);
   assert.equal(notices.at(-1), "In transit");
   route.step(0.01, false, false);
   assert.equal(notices.at(-1), destinations[1]);

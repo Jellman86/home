@@ -28,6 +28,11 @@ test('privacy page has canonical metadata and required disclosures', async () =>
 	const privacy = await read('../src/routes/privacy/+page.svelte');
 	assert.match(privacy, /<title>Privacy Policy \| Pownet<\/title>/);
 	assert.match(privacy, /<link rel="canonical" href="https:\/\/pownet\.uk\/privacy" \/>/);
+	// Every outside host the home page contacts must be disclosed.
+	for (const module of ['feeder', 'releases']) {
+		const source = await read(`../src/lib/meridian/${module}.ts`);
+		for (const [, host] of source.matchAll(/https:\/\/([a-z.]+)/g)) assert.ok(privacy.includes(host), host);
+	}
 	assert.match(privacy, /Drive Rsync/);
 	assert.match(privacy, /drive\.file/);
 	assert.match(privacy, /Google API Services User Data Policy/);
