@@ -2,13 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadTs } from "./load-ts.mjs";
 const { parseSpecies, chooseFlock, ago, savedSpecies, photoUrl } = await loadTs(
-  "src/lib/meridian/feeder.ts",
+  "src/lib/feeder.ts",
 );
 const { seasonOf, sunElevation, daylight } = await loadTs(
   "src/lib/meridian/almanac.ts",
 );
-const { parseRelease, isFresh } = await loadTs("src/lib/meridian/releases.ts");
-const { psnr, verdict } = await loadTs("src/lib/meridian/encode.ts");
+const { parseRelease, isFresh } = await loadTs("src/lib/releases.ts");
+const { psnr, verdict } = await loadTs("src/lib/encode.ts");
 
 const row = (scientific_name, count_7d, extra = {}) => ({
   species: scientific_name,

@@ -1,0 +1,13 @@
+/* The home page and the pages that belong to no project. */
+:root {
+	color-scheme: light;
+}
+
+body {
+	background: #fff;
+	color: #14181a;
+	font:
+		400 17px/1.5 'Familjen Grotesk Variable',
+		system-ui,
+		sans-serif;
+}

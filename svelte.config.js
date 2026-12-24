@@ -16,7 +16,7 @@ const config = {
             // these options are set automatically — see below
             pages: 'build',
             assets: 'build',
-            fallback: '404.html', // Fallback for SPA mode if needed, or null for pure static
+            fallback: undefined, // routes/404 is prerendered to 404.html instead.
             precompress: false,
             strict: true
         }),

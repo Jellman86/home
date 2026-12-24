@@ -4,20 +4,54 @@ This document provides a technical overview of how the Pownet Portfolio site is 
 
 ## 🏗️ Architecture Overview
 
-The site is built as a prerendered **SvelteKit** static site (`@sveltejs/adapter-static`) with dedicated routes for `/` (interactive portfolio), `/privacy` (privacy policy), and `/auspex/plex-auth` (Auspex Plex OAuth handoff). The visual experience on `/` is driven by a custom **Three.js** engine integrated directly into Svelte components via lifecycle hooks.
+The site is prerendered with **SvelteKit** and `@sveltejs/adapter-static`, and served by GitHub Pages. It is several sites in one build:
+
+- `src/routes/+page.svelte`, `404` and `privacy` are plain pages with `csr = false`, so they ship no script.
+- `src/routes/yawamf`, `optimisarr` and `hortiplanner` are the project sites.
+- `src/routes/(deck)` holds the older pages that use Tailwind: the ship at `/ship/` and the Auspex Plex handoff at `/auspex/plex-auth`.
 
 ### Core Tech Stack
 - **Framework**: Svelte 5 (using Runes: `$state`, `$derived`, `$effect`).
 - **3D Engine**: Three.js (using `InstancedMesh` for high-performance agent simulation).
-- **Styling**: TailwindCSS 4 (using the `@theme` directive and modern CSS variables).
+- **Styling**: Plain CSS for the project sites. The ship uses TailwindCSS 4 (with the `@theme` directive and modern CSS variables).
 - **Build Tool**: Vite (with custom build-time constants for Git integration).
 - **Deployment**: GitHub Actions (CI/CD) deploying to GitHub Pages.
+
+## Project sites
+
+Each site has a layout, a global stylesheet (`src/lib/<project>/site.css`) and a font of its own. **Links between sites need `data-sveltekit-reload`**, otherwise the first site's styles stay on the page. The project icon moves between pages with a cross-document view transition, named `icon-<project>`.
+
+- `src/lib/site.ts` holds the address, repositories, page lists and the saved version numbers. The sitemap and navigation are built from it.
+- `src/lib/Seo.svelte` writes the head of every indexed page. `structured.ts` builds the JSON-LD.
+- `src/lib/{yawamf,optimisarr,hortiplanner}` hold each site's logic, covered by `tests/projects.test.mjs`.
+- `trailingSlash = 'always'` makes each page a folder, so GitHub Pages serves it with or without the slash. `/privacy` and `/auspex/plex-auth` keep their old addresses because other services link to them.
+
+### Live data
+
+YA-WAMF counts come from the public feeder and version numbers from the GitHub API, both in the visitor's browser. If either is out of reach, the page uses a saved copy and says when it was saved. Refresh `savedSpecies` and `savedOn` in `src/lib/feeder.ts`, and `savedVersions` in `src/lib/site.ts`, now and then.
+
+**Do not show the feeder's latest photos on the project site.** Some are the whole camera frame, garden included. The site uses close crops picked by hand, in `static/media/yawamf/birds`.
+
+A new outside host must be added to `/privacy`. The browser tests fail if a page contacts anything else.
+
+### Adding a project
+
+1. Add it to `repositories`, `savedVersions` and `navigation` in `src/lib/site.ts`.
+2. Give it a folder in `src/routes` and `src/lib`, and a panel on the home page.
+3. Add its share card to `scripts/share-cards.mjs`, build, run the script, and build again.
+
+### Browser checks
+
+Build first, then:
+
+- `npm run test:browser` checks the project sites. Set `BROWSER_CHANNEL=chrome` to use installed Chrome or `BROWSER=webkit` for Safari's engine. Add part of a check's name to run only that one: `npm run test:browser -- tray`.
+- `npm run serve` serves the build the way GitHub Pages does, including its folder redirects and not found page.
 
 ## 🧩 Component Structure
 
 ### Meridian
 
-The default view lives in `src/lib/meridian`. `Meridian.svelte` owns navigation, live data and the terminal session. `scene.ts` renders the ship, sky and camera moves. `bay.ts` renders the window surround and one room in a second scene measured in metres, using a camera matched to the ship's and a stencil so the room is only drawn through its window. The windows are 0.0532 model units across, approximately 1.32 m on a 500 m ship.
+The ship at `/ship/` lives in `src/lib/meridian`. `Meridian.svelte` owns navigation, live data and the terminal session. `scene.ts` renders the ship, sky and camera moves. `bay.ts` renders the window surround and one room in a second scene measured in metres, using a camera matched to the ship's and a stencil so the room is only drawn through its window. The windows are 0.0532 model units across, approximately 1.32 m on a 500 m ship.
 
 - `aviary.ts`, `lab.ts` and `glasshouse.ts` each return a `Room` (`room.ts`). Rooms are built on first use and share one set of lights, so switching never recompiles shaders.
 - `birds.ts` lofts each bird from a body profile and paints plumage from field marks. Add a species by adding a `plumages` entry keyed by scientific name. Species without a model still appear in the list.
@@ -31,8 +65,8 @@ The default view lives in `src/lib/meridian`. `Meridian.svelte` owns navigation,
 - `art/meridian/traffic.py` models the hauler, wreck, probe, whale and petunias. They load on the first event that needs them. Pass `-- --proof <folder>` to render a still of each. `parts.py` holds the shared modelling helpers.
 - Rebuild the ship and supply craft with Blender 5.3 and Node using `sh art/meridian/export.sh`. The Blender script starts from an empty background scene and writes the editable source and an intermediate GLB. The export script packs the runtime asset with Meshopt.
 - Regenerate the four original starfield backgrounds with `uv run --with numpy --with pillow art/meridian/regions.py`. These are authored fields of procedural noise, with no external game imagery or runtime image requests to third parties.
-- For QA, check the room views from both camera distances, terminal history after a signal jump, a full warp circuit, reduced motion, and the no-WebGL fallback. Check phone portrait and landscape, including keyboard focus. The camera and voyage tests run under Node 20 using the same TypeScript transpilation as the galaxy tests.
-- The previous site is at `?view=blueprint`. Switching views disposes the previous renderer. A terminal session is retained between ship destinations and discarded on leaving Meridian.
+- For QA, check the room views from both camera distances, terminal history after a signal jump, a full warp circuit, reduced motion, and the no-WebGL fallback. Check phone portrait and landscape, including keyboard focus. The camera and voyage tests run under Node using the same TypeScript transpilation as the galaxy tests.
+- The site before that is at `/ship/?view=blueprint`. Switching views disposes the previous renderer. A terminal session is retained between ship destinations and discarded on leaving Meridian.
 
 ### 1. The Background Layer (`BoidBackground.svelte`)
 This is the heavy lifter. It manages:
@@ -122,4 +156,4 @@ When the user types, boids transition from the "Flock" state to the "Observer" s
 
 ### Meridian browser checks
 
-Run `npx playwright install chromium` once, then `npm run build` and `npm run preview`. In a second shell run `npm run test:browser`. Set `BROWSER_CHANNEL=chrome` to use installed Chrome or `SITE_URL` to test a deployed build. The test uses reduced motion for reproducibility. Also check moving warp trails and the transition into a room manually.
+Run `npx playwright install chromium` once, then `npm run build` and `npm run serve`. In a second shell run `npm run test:ship`. Set `BROWSER_CHANNEL=chrome` to use installed Chrome or `SITE_URL` to test another address, such as `https://pownet.uk/ship/`. The test uses reduced motion so that it repeats exactly. Also check moving warp trails and the transition into a room by hand.

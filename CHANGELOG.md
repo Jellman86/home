@@ -5,6 +5,9 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- **A site for each project**: YA-WAMF, Optimisarr and Hortiplanner each have several pages with their own look and something to try. Guess birds against the model, squeeze a picture of your own, or work a tray of seedlings and watch the book fill in.
+- **A plain homepage**: One panel per project and nothing else. It loads without any JavaScript.
+- **Sharing and search**: Every page has its own title, description and share picture. There is a sitemap and a proper not found page.
 - **Living ship** — The three rooms are rebuilt at true scale with real depth, shadows and window surrounds. The aviary holds the birds seen at the real feeder this week, the media lab re-encodes a frame in your browser, and the glasshouse follows the UK season. Supply craft dock for recent releases. Optional sound adds a drive hum and recorded birdsong. There are more things to find in the terminal, and in the rooms.
 - **A livelier sky** — Every region now has its own world: Saturn from the far side, a cooling lava planet, a black hole that bends the nebula, a pulsar and a wandering ice world. Ten kinds of event happen at random, the first within about twenty seconds, including comets, convoys, wrecks, an old probe and supernovae. Drifting dust and a view that leans with the pointer give the exterior real depth. The Nebula button remains, and now works through all the main sights.
 - **Quieter controls** — One bar replaces the twelve boxed buttons, and lights on the ship open the rooms directly.
@@ -25,6 +28,8 @@ All notable changes to this project will be documented in this file.
 - **Terminal Observation Escalation**: Added observer recruitment escalation under typing pressure, including shake/flash behavior ramps.
 
 ### Changed
+- **The ship has moved to `/ship/`**: Meridian and Blueprint still work there, but they are no longer the first thing you see.
+- **Privacy policy**: Rewritten to cover the new pages, in the same words the rest of the site uses.
 - **Auspex Background**: Hovering Auspex no longer summons the old tentacled creature. The backdrop becomes the daemon's window: the sky goes out, a dim prompt sits in the left margin, and lines of unreadable output scroll up across the screen. It runs on the mascot's clock, so when the cursor dumps itself as hex the room does too, and during its eclipse the room goes dark and eyes open in the margins. The creature's drawing code is gone; the painter module keeps only the cell painter.
 - **Auspex Mascot**: The Auspex tile and its focus panel now show the app's current mascot, a block cursor with eyes after a prompt, ported from the app with its idle behaviour: the metronome blink, the gaze, the hex/memory-map/static dumps, the typed line, the step and backspace, and the rare side-eye, stare, grin and eclipse, all on the app's shared tell clock. Reduce Motion stills it.
 - **Default Background**: The flock is no longer the default. It appears for the YA-WAMF link, for Optimisarr (as macroblocks), and throughout the Terminal theme, where the observers are the point. Every hover background replaces the galaxy outright rather than layering over it; the Auspex creature arrives over an empty ground, and the old flock-into-squares morph is gone.

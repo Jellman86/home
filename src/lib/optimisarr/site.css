@@ -1,0 +1,152 @@
+:root {
+	color-scheme: dark;
+	--ground: #17171a;
+	--panel: #222226;
+	--line: #36363c;
+	--text: #f4f2f7;
+	--muted: #b6b2bf;
+	--good: #c4a4ff;
+	--bad: #ffb14e;
+	--glow: linear-gradient(90deg, #a974ff, #ee5fb4 45%, #ff7d63 72%, #ffc857);
+}
+
+body {
+	background: var(--ground);
+	color: var(--text);
+	font:
+		400 16px/1.55 'Onest Variable',
+		system-ui,
+		sans-serif;
+}
+h1 {
+	font-size: clamp(30px, 3.5vw, 50px);
+	font-weight: 500;
+	letter-spacing: -0.03em;
+	line-height: 1.08;
+}
+h2 {
+	font-size: clamp(24px, 2.3vw, 32px);
+	font-weight: 500;
+	letter-spacing: -0.02em;
+	line-height: 1.15;
+}
+h3 {
+	font-size: 18px;
+	font-weight: 600;
+}
+.lead {
+	max-width: 62ch;
+	margin-top: 12px;
+	color: var(--muted);
+	font-size: 18px;
+}
+.muted {
+	color: var(--muted);
+}
+.block {
+	margin-top: clamp(40px, 5vw, 72px);
+}
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+.btn {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 18px;
+	border-radius: 10px;
+	background: var(--text);
+	color: var(--ground);
+	font-weight: 600;
+	text-decoration: none;
+}
+.btn:hover {
+	background: #fff;
+}
+.btn.quiet {
+	background: #33333a;
+	color: var(--text);
+}
+.btn.quiet:hover {
+	background: #41414a;
+}
+.btn:disabled {
+	cursor: default;
+	opacity: 0.4;
+}
+.panel {
+	padding: clamp(16px, 2vw, 26px);
+	border-radius: 16px;
+	background: var(--panel);
+}
+.pick {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 22px;
+}
+.pick button {
+	min-height: 52px;
+	padding: 0 20px;
+	border-radius: 12px;
+	background: var(--panel);
+	font-weight: 500;
+}
+.pick button:hover {
+	background: #2e2e34;
+}
+.pick button[aria-pressed='true'] {
+	background: var(--text);
+	color: var(--ground);
+}
+.numbered {
+	display: grid;
+	gap: 18px;
+	margin-top: 20px;
+	counter-reset: step;
+}
+.numbered li {
+	display: grid;
+	grid-template-columns: 34px minmax(0, 1fr);
+	gap: 0 14px;
+	counter-increment: step;
+}
+.numbered li::before {
+	content: counter(step);
+	display: grid;
+	grid-row: span 3;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	background: #3a3447;
+	font-weight: 600;
+}
+.numbered p {
+	color: var(--muted);
+}
+.numbered .code {
+	grid-column: 2;
+	margin-top: 12px;
+}
+.code {
+	position: relative;
+	padding: 18px;
+	border-radius: 12px;
+	background: #0e0e10;
+}
+.code button {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	min-height: 40px;
+	padding: 0 12px;
+	border-radius: 8px;
+	background: #33333a;
+	font-size: 14px;
+}
+.code pre {
+	padding-top: 26px;
+}

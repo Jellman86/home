@@ -1,7 +1,7 @@
 // An encoding suite. The wall shows a frame your browser has just re-encoded.
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import type { Encode } from "./encode";
+import type { Encode } from "../encode";
 import { merged, mix, release, seeded, sheet, texture, tint } from "./kit";
 import type { Room } from "./room";
 

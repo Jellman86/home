@@ -1,12 +1,35 @@
-# 🌐 Personal Portfolio - Scott Powdrill
+# pownet.uk
 
-This repository contains the source code for my personal portfolio website, hosted at [pownet.uk](https://pownet.uk).
+The source for [pownet.uk](https://pownet.uk): a small portfolio, and a site of its own for each of the bigger projects.
 
-It is a high-performance, interactive experience built with modern web technologies, designed to showcase my work as an Infrastructure Engineer and my interest in the intersection of technology and nature.
+| Address | What it is |
+| --- | --- |
+| [`/`](https://pownet.uk/) | The projects, one panel each |
+| [`/yawamf/`](https://pownet.uk/yawamf/) | YA-WAMF: live visitor counts from the feeder, a guessing game against the model, and what happens when it isn't sure |
+| [`/optimisarr/`](https://pownet.uk/optimisarr/) | Optimisarr: re-encode a picture in your browser and see it checked, then follow a film through the folders |
+| [`/hortiplanner/`](https://pownet.uk/hortiplanner/) | Hortiplanner: work a tray of seedlings and watch the book fill in, a year of jobs, and a plant passport explained |
+| [`/privacy`](https://pownet.uk/privacy) | Privacy policy for the site and the private homelab tools |
+| [`/ship/`](https://pownet.uk/ship/) | Meridian, the previous homepage |
 
-## 📌 Current Project Status
+Each project site has its own look, layout and navigation, and shares no styles with the others. The home, privacy and not found pages ship no JavaScript.
 
-The homepage opens aboard **Meridian**, an original Blender-built ship that runs on real data. Choose a project, or a light on the hull, to look into its room. Move the pointer over the window to look around inside.
+## Running it
+
+```bash
+npm install
+npm run dev          # development server
+npm run check        # types and Svelte
+npm test             # logic
+npm run build
+npm run check:build  # headings, links, images and search details in the built pages
+npm run test:browser # every page in a real browser
+```
+
+[DEVELOPER.md](DEVELOPER.md) covers how it fits together, and how to add a project.
+
+## The ship
+
+`/ship/` opens aboard **Meridian**, an original Blender-built ship that runs on real data. Choose a project, or a light on the hull, to look into its room. Move the pointer over the window to look around inside.
 
 Each region outside has a world of its own, from a backlit Saturn to a black hole that bends the nebula behind it. Comets, convoys, wrecks and stranger things pass at random. Select one to hear about it, use the button beside **Warp** to bring on the next, or type `events` in the terminal.
 
@@ -17,7 +40,7 @@ Each region outside has a world of its own, from a backlit Saturn to a black hol
 
 **Closer** and **Wider** change the exterior view, **Warp** travels to another region, and sound is off until asked for. Reduced motion starts paused and keeps navigation instant.
 
-**Terminal** opens the ship’s service console. Try `help`, `scan`, `time 21` or `season summer`. The previous **Blueprint** view remains accessible via `?view=blueprint`, including both colour schemes and the original terminal with its flock.
+**Terminal** opens the ship’s service console. Try `help`, `scan`, `time 21` or `season summer`. The previous **Blueprint** view remains at `/ship/?view=blueprint`, including both colour schemes and the original terminal with its flock.
 
 ### Blueprint mode
 
@@ -26,7 +49,7 @@ Each region outside has a world of its own, from a backlit Saturn to a black hol
 *   **Terminal Observer Behavior** is deliberately unsettling: observer boids recruit around the terminal perimeter, hold spacing, orient toward interaction focus, and escalate with typing activity.
 *   **Static Companion Routes**: Includes `/privacy` (privacy policy covering `pownet.uk` and private homelab utilities) and `/auspex/plex-auth` (Auspex Plex OAuth handoff screen).
 
-## ✨ Features
+## ✨ Blueprint features
 
 *   **Galaxy Simulation**: Stars orbit in a fixed galactic potential on the GPU, with broad blue star-forming arms, pink gas knots, diffuse clouds, a warm bulge and shared dust extinction. The large galaxy stays fixed in the sky as the panel moves. A bounded 60Hz simulation clock keeps ages and the spiral pattern together; HDR light is tone-mapped once. Rare alien craft and slowly approaching black-hole lenses reward a longer look, with minutes of silence between encounters. Reduced motion and a seeded fallback are supported (WebGL2 required).
 *   **3D Boid Simulation**: A custom-built Boid flocking simulation using `Three.js` and `InstancedMesh`. It replaces the galaxy while the YA-WAMF link has focus, quantises into macroblocks for Optimisarr, and is the whole background of the Terminal theme.
@@ -65,7 +88,7 @@ Explore the Terminal OS by typing these commands:
 
 *   **Framework**: [SvelteKit](https://kit.svelte.dev/) (Static Site Generation)
 *   **Language**: TypeScript
-*   **Styling**: TailwindCSS 4
+*   **Styling**: plain CSS per site; TailwindCSS 4 for the ship
 *   **Graphics**: [Three.js](https://threejs.org/) (WebGL)
 *   **Security**: Web Crypto API (AES-256-GCM)
 *   **Deployment**: GitHub Actions -> GitHub Pages (Custom Domain)

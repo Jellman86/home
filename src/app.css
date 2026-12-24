@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* The deck is dark from the first paint, before any script runs. */
+body {
+    background-color: #05070a;
+}
+
 @layer utilities {
     .font-display {
         font-family: 'Space Grotesk', sans-serif;

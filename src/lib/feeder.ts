@@ -9,18 +9,18 @@ export type Species = {
 };
 export type Visit = { photo: string; time: string };
 const feeder = "https://yetanotherwhosatmyfeeder.pownet.uk";
-export const savedOn = "22 December 2026";
+export const savedOn = "24 December 2026";
 
 /** What the feeder had seen on `savedOn`, shown when it cannot be reached. */
 export const savedSpecies: Species[] = [
-  {"name": "Common Wood Pigeon", "scientific": "Columba palumbus", "day": 2, "week": 196, "month": 680, "lastSeen": "2026-12-21T08:53:52Z"},
-  {"name": "Eurasian Magpie", "scientific": "Pica pica", "day": 19, "week": 160, "month": 440, "lastSeen": "2026-12-21T14:41:41Z"},
-  {"name": "Dunnock", "scientific": "Prunella modularis", "day": 2, "week": 25, "month": 84, "lastSeen": "2026-12-21T10:12:10Z"},
-  {"name": "European Robin", "scientific": "Erithacus rubecula", "day": 1, "week": 18, "month": 37, "lastSeen": "2026-12-21T09:26:44Z"},
-  {"name": "Western Jackdaw", "scientific": "Coloeus monedula", "day": 0, "week": 9, "month": 111, "lastSeen": "2026-12-20T14:30:36Z"},
-  {"name": "Common Blackbird", "scientific": "Turdus merula", "day": 0, "week": 2, "month": 45, "lastSeen": "2026-12-20T15:47:01Z"},
+  {"name": "Eurasian Magpie", "scientific": "Pica pica", "day": 8, "week": 134, "month": 436, "lastSeen": "2026-12-23T15:46:08Z"},
+  {"name": "Common Wood Pigeon", "scientific": "Columba palumbus", "day": 3, "week": 118, "month": 676, "lastSeen": "2026-12-23T14:35:23Z"},
+  {"name": "Dunnock", "scientific": "Prunella modularis", "day": 6, "week": 31, "month": 46, "lastSeen": "2026-12-23T10:13:42Z"},
+  {"name": "European Robin", "scientific": "Erithacus rubecula", "day": 4, "week": 23, "month": 35, "lastSeen": "2026-12-23T09:11:35Z"},
+  {"name": "Western Jackdaw", "scientific": "Coloeus monedula", "day": 0, "week": 9, "month": 106, "lastSeen": "2026-12-22T08:29:06Z"},
+  {"name": "Common Blackbird", "scientific": "Turdus merula", "day": 0, "week": 3, "month": 35, "lastSeen": "2026-12-22T16:03:13Z"},
   {"name": "Eurasian Blue Tit", "scientific": "Cyanistes caeruleus", "day": 0, "week": 1, "month": 11, "lastSeen": "2026-12-20T08:46:36Z"},
-  {"name": "Carrion Crow", "scientific": "Corvus corone", "day": 0, "week": 0, "month": 15, "lastSeen": "2026-12-13T08:54:08Z"},
+  {"name": "Carrion Crow", "scientific": "Corvus corone", "day": 0, "week": 1, "month": 15, "lastSeen": "2026-12-22T14:12:40Z"},
   {"name": "Common Pheasant", "scientific": "Phasianus colchicus", "day": 0, "week": 0, "month": 3, "lastSeen": "2026-11-26T15:09:05Z"},
   {"name": "Stock Dove", "scientific": "Columba oenas", "day": 0, "week": 0, "month": 3, "lastSeen": "2026-12-13T09:20:46Z"},
 ];

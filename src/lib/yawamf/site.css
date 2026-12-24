@@ -1,0 +1,96 @@
+:root {
+	color-scheme: light;
+	--yellow: #ffd93b;
+	--pale: #ffeb95;
+	--navy: #0c2340;
+	--gutter: clamp(16px, 4vw, 56px);
+	--round: 'Gabarito Variable', system-ui, sans-serif;
+}
+
+body {
+	background: var(--yellow);
+	color: var(--navy);
+	font:
+		400 18px/1.55 'Figtree Variable',
+		system-ui,
+		sans-serif;
+}
+h1,
+h2 {
+	font-family: var(--round);
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: 1.02;
+}
+h1 {
+	font-size: clamp(42px, 5.4vw, 80px);
+}
+h2 {
+	font-size: clamp(31px, 3.6vw, 50px);
+}
+h3 {
+	font-size: 21px;
+	line-height: 1.25;
+}
+.wrap {
+	max-width: 1440px;
+	margin: auto;
+	padding-inline: var(--gutter);
+}
+.sheet {
+	padding-block: clamp(16px, 3vw, 40px) clamp(48px, 6vw, 88px);
+}
+.lead {
+	max-width: 50ch;
+	margin-top: 16px;
+	font-size: 20px;
+}
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-top: 26px;
+}
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 50px;
+	padding: 0 24px;
+	border-radius: 99px;
+	background: var(--navy);
+	color: #fff;
+	font-weight: 700;
+	text-decoration: none;
+	transition: transform 0.15s;
+}
+.btn:active {
+	transform: scale(0.97);
+}
+.btn.outline {
+	background: none;
+	box-shadow: inset 0 0 0 2px;
+	color: inherit;
+}
+.code {
+	position: relative;
+	padding: 22px;
+	border-radius: 18px;
+	background: var(--navy);
+	color: #fff;
+}
+.code button {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	min-height: 40px;
+	padding: 0 16px;
+	border-radius: 99px;
+	background: var(--yellow);
+	color: var(--navy);
+	font-size: 15px;
+	font-weight: 700;
+}
+.code pre {
+	padding-top: 30px;
+}

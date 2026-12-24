@@ -5,11 +5,11 @@
   import type { mountScene } from "./scene";
   import Terminal from "$lib/components/themes/Terminal.svelte";
   import { daylight, seasonOf, seasons, type Season } from "./almanac";
-  import { encode, passMark, type Encode } from "./encode";
-  import { ago, chooseFlock, loadSpecies, loadVisit, savedOn, savedSpecies, type Species, type Visit } from "./feeder";
+  import { encode, passMark, type Encode } from "../encode";
+  import { ago, chooseFlock, loadSpecies, loadVisit, savedOn, savedSpecies, type Species, type Visit } from "../feeder";
   import { catalogue, findEvent, kinds, showing } from "./events";
   import { stock } from "./nursery";
-  import { isFresh, loadRelease, type Release } from "./releases";
+  import { isFresh, loadRelease, type Release } from "../releases";
   import { createSound, type Sound } from "./sound";
 
   let { data }: { data: PortfolioData } = $props();
@@ -469,6 +469,7 @@
         {mode === 4 ? "Exit terminal" : "Terminal"}
       </button>
       <a href="{base}/privacy">Privacy</a>
+      <a href="{base}/">Leave the ship</a>
     </div>
     <div class="helm">
       <span class="status" role="status">

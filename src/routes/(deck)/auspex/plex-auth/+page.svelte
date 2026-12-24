@@ -1,3 +1,7 @@
+<script lang="ts">
+	import { base } from '$app/paths';
+</script>
+
 <svelte:head>
 	<title>Plex connected | Auspex</title>
 	<meta
@@ -5,6 +9,7 @@
 		content="Plex approval is complete. Return to Auspex to choose your server."
 	/>
 	<meta name="robots" content="noindex" />
+	<link rel="icon" href="{base}/favicon.svg" type="image/svg+xml" />
 	<meta name="theme-color" content="#071421" />
 </svelte:head>
 

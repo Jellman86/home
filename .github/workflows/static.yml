@@ -31,7 +31,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
 
       - name: Setup Pages
@@ -51,6 +51,9 @@ jobs:
         env:
             # Set this to empty for custom domains (served from root)
             BASE_PATH: ''
+
+      - name: Check the finished pages
+        run: npm run check:build
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

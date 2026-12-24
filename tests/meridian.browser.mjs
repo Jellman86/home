@@ -1,7 +1,7 @@
 // Exercise a static build, including the real WebGL loader, from a local preview or Pages.
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
-const url = process.env.SITE_URL || "http://127.0.0.1:4173/";
+const url = process.env.SITE_URL || "http://127.0.0.1:4173/ship/";
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL });
 const errors = [];
 const recently = new Date(Date.now() - 2 * 36e5).toISOString();

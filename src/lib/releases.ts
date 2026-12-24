@@ -25,3 +25,8 @@ export async function loadRelease(
   );
   return response.ok ? parseRelease(await response.json()) : null;
 }
+
+/** "v1.2.3" to "1.2.3". Anything else is refused, as this ends up in commands. */
+export function plainVersion(tag: string): string | null {
+	return /^v?(\d{1,4}\.\d{1,4}\.\d{1,4})$/.exec(tag)?.[1] ?? null;
+}

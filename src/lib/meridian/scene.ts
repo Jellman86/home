@@ -6,7 +6,7 @@ import { approach, framing } from "./camera";
 import { daylight, seasonOf, type Season } from "./almanac";
 import { createAviary } from "./aviary";
 import { createBay, studioLight } from "./bay";
-import type { Encode } from "./encode";
+import type { Encode } from "../encode";
 import { createGlasshouse } from "./glasshouse";
 import { plateHull } from "./hull";
 import { createLab } from "./lab";
