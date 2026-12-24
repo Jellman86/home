@@ -1,11 +1,37 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { base } from '$app/paths';
 	import { crops, jobs, months, phaseNames } from '$lib/hortiplanner/year';
 	import Seo from '$lib/Seo.svelte';
 	import { breadcrumb } from '$lib/structured';
 
-	let month = $state(2);
+	const media = `${base}/media/hortiplanner`;
+	const scenes = [
+		{
+			file: 'winter',
+			caption: 'Early light over the ground while the benches are quiet.',
+			alt: 'Pink sunrise light over frosted nursery pasture and timber fencing'
+		},
+		{
+			file: 'bench',
+			caption: 'Glasshouse benches filling up with trays of young plants.',
+			alt: 'Glasshouse benches lined with trays of young plants growing on under glass'
+		},
+		{
+			file: 'summer',
+			caption: 'Full colour outside the glasshouses at the height of the season.',
+			alt: 'Golden rudbeckias and pink cosmos flowering outside the nursery glasshouses'
+		},
+		{
+			file: 'autumn',
+			caption: 'Late dahlias holding colour while next year’s seed is sorted.',
+			alt: 'A bright magenta and gold dahlia in late-season bloom'
+		}
+	];
+
+	let month = $state(new Date().getMonth());
 	onMount(() => (month = new Date().getMonth()));
+	const scene = $derived(scenes[Math.floor(((month + 1) % 12) / 3)]);
 
 	let buttons = $state<HTMLElement>();
 	function move(event: KeyboardEvent) {
@@ -47,6 +73,16 @@
 				</li>
 			{/each}
 		</ul>
+		<figure class="season">
+			<img
+				src="{media}/{scene.file}.webp"
+				width="800"
+				height="600"
+				decoding="async"
+				alt={scene.alt}
+			/>
+			<figcaption>{scene.caption}</figcaption>
+		</figure>
 	</div>
 </div>
 
@@ -177,5 +213,20 @@
 	}
 	.sell {
 		background: var(--sell);
+	}
+	.season {
+		margin-top: 26px;
+	}
+	.season img {
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		object-fit: cover;
+	}
+	.season figcaption {
+		margin-top: 8px;
+		color: var(--faded);
+		font-size: 15px;
 	}
 </style>

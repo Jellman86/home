@@ -174,6 +174,11 @@
 		color: #1d3529;
 	}
 
+	.hortiplanner img {
+		border-radius: 22%;
+		box-shadow: 0 18px 36px -14px #1d35294d;
+	}
+
 	@media (max-width: 760px) {
 		header p {
 			flex-basis: 100%;

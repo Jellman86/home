@@ -45,7 +45,16 @@ for (const width of [340, 768, 1000, 1920])
 			const page = await open(path, { width, height: 800 });
 			const state = await page.evaluate(async () => {
 				document.querySelectorAll('img').forEach((img) => (img.loading = 'eager'));
-				await Promise.all([...document.images].map((img) => img.decode().catch(() => {})));
+				await Promise.all(
+					[...document.images].map(async (img) => {
+						if (!img.complete)
+							await new Promise((done) => {
+								img.addEventListener('load', done, { once: true });
+								img.addEventListener('error', done, { once: true });
+							});
+						await img.decode().catch(() => {});
+					})
+				);
 				return {
 					over: document.documentElement.scrollWidth - innerWidth,
 					broken: [...document.images].filter((img) => !img.naturalWidth).map((img) => img.src),

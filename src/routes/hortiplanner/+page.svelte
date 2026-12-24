@@ -116,6 +116,55 @@
 	<p class="note">A made-up tray. In the app you’d scan its label first.</p>
 </div>
 
+<section class="spread nursery">
+	<div class="intro">
+		<h2>Built for a real bench</h2>
+		<p class="lead">
+			Designed alongside a small working nursery, where every tray, label and bench moves faster than a
+			spreadsheet.
+		</p>
+	</div>
+	<figure>
+		<a class="shot" href="{media}/bench.webp">
+			<img
+				src="{media}/bench.webp"
+				width="800"
+				height="600"
+				loading="lazy"
+				decoding="async"
+				alt="Glasshouse benches lined with trays of young plants growing on under glass"
+			/>
+		</a>
+		<figcaption><b>Under glass.</b> Trays of young plants coming on along the bench.</figcaption>
+	</figure>
+	<figure>
+		<a class="shot" href="{media}/potted.webp">
+			<img
+				src="{media}/potted.webp"
+				width="800"
+				height="600"
+				loading="lazy"
+				decoding="async"
+				alt="Potted young plants in black nursery trays with handwritten white plant labels"
+			/>
+		</a>
+		<figcaption><b>Labelled by batch.</b> Every pot tied back to its seed packet and sowing date.</figcaption>
+	</figure>
+	<figure>
+		<a class="shot" href="{media}/summer.webp">
+			<img
+				src="{media}/summer.webp"
+				width="800"
+				height="600"
+				loading="lazy"
+				decoding="async"
+				alt="Golden rudbeckias and pink cosmos flowering outside the nursery glasshouses"
+			/>
+		</a>
+		<figcaption><b>Ready for the season.</b> What starts in a cell tray ends up out front in flower.</figcaption>
+	</figure>
+</section>
+
 <section class="spread">
 	<div>
 		<h2>On the desk, the whole nursery</h2>
@@ -269,6 +318,17 @@
 	.screens {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		align-items: start;
+	}
+	.nursery {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		align-items: start;
+	}
+	.nursery .intro {
+		grid-column: 1 / -1;
+	}
+	.nursery img {
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
 	}
 	.screens .row {
 		grid-column: 1 / -1;
