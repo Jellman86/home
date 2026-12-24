@@ -60,12 +60,13 @@
 <div class="stage">
 	<div class="bays">
 		{#each bays as bay (bay.place)}
+			{@const files = step.files.filter((file) => file.in === bay.place)}
 			<section>
 				<h2>{bay.name}</h2>
 				<p>{bay.about}</p>
 				<div class="shelf">
-					<span class="empty">Empty</span>
-					{#each step.files.filter((file) => file.in === bay.place) as file (file.id)}
+					<span class="empty" class:occupied={files.length > 0} aria-hidden={files.length > 0}> Empty </span>
+					{#each files as file (file.id)}
 						<div
 							class="file {file.id}"
 							class:bad={file.bad}
@@ -83,6 +84,7 @@
 	</div>
 	<div>
 		<div class="say" aria-live="polite">
+			<p class="step-label">Step {at + 1} of {steps.length}: {step.name}</p>
 			<h2>{step.title}</h2>
 			<p>{step.text}</p>
 		</div>
@@ -155,6 +157,15 @@
 		box-shadow: inset 0 0 0 2px var(--line);
 		color: var(--muted);
 		font-size: 15px;
+		visibility: visible;
+		transition:
+			opacity 0.18s 0.18s,
+			visibility 0s 0.18s;
+	}
+	.empty.occupied {
+		visibility: hidden;
+		opacity: 0;
+		transition: none;
 	}
 	.file {
 		z-index: 1;
@@ -198,7 +209,10 @@
 		max-width: 64ch;
 		margin-top: 22px;
 	}
-	.say p {
+	.step-label {
+		display: none;
+	}
+	.say p:not(.step-label) {
 		margin-top: 6px;
 		color: var(--muted);
 		font-size: 17px;
@@ -259,8 +273,18 @@
 			padding: 10px 12px;
 		}
 		.say {
-			min-height: 150px;
-			margin-top: 14px;
+			min-height: 168px;
+			margin-top: 10px;
+		}
+		.step-label {
+			display: block;
+			margin-bottom: 6px;
+			color: var(--good);
+			font-size: 14px;
+			font-weight: 600;
+		}
+		.say p:not(.step-label) {
+			font-size: 16px;
 		}
 	}
 </style>

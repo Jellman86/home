@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { base } from '$app/paths';
 	import { passMark, psnr } from '../encode';
 	import { height, paintCoast, width } from './coast';
 	import { judge, type Outcome } from './gates';
@@ -55,7 +56,10 @@
 			const scale = Math.max(width / picture.width, height / picture.height);
 			const w = picture.width * scale;
 			const h = picture.height * scale;
-			context(original).drawImage(picture, (width - w) / 2, (height - h) / 2, w, h);
+			const ctx = context(original);
+			ctx.fillStyle = '#0e0e10';
+			ctx.fillRect(0, 0, width, height);
+			ctx.drawImage(picture, (width - w) / 2, (height - h) / 2, w, h);
 			picture.close();
 			await encode();
 		} catch {
@@ -83,6 +87,25 @@
 		return () => clearTimeout(timer);
 	});
 </script>
+
+<svelte:head>
+	<!-- Hide the empty interactive bench only when JavaScript is off, with no flash when it is on. -->
+	{@html '<noscript><style>.bench,.own{display:none!important}</style></noscript>'}
+</svelte:head>
+
+<noscript>
+	<figure class="still">
+		<img
+			src="{base}/media/optimisarr/coast.webp"
+			alt="Sunset over a rocky coast with a small lit cottage"
+			{width}
+			{height}
+		/>
+		<figcaption class="muted">
+			Turn on JavaScript to re-encode a picture right here and watch it pass or fail each check.
+		</figcaption>
+	</figure>
+</noscript>
 
 <div class="bench">
 	<!-- The handle inside is the keyboard control. This makes the whole picture draggable. -->
@@ -162,7 +185,18 @@
 			}}
 		/>
 	</label>
-	<p class="muted" role="status">{problem || 'It stays in your browser. Drag the line to compare.'}</p>
+	<p class={problem ? 'problem' : 'muted'} role="status">
+		{#if problem}
+			<svg viewBox="0 0 24 24" aria-hidden="true">
+				<path
+					d="M12 9v4m0 4h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"
+				/>
+			</svg>
+			<span>{problem}</span>
+		{:else}
+			It stays in your browser. Drag the line to compare.
+		{/if}
+	</p>
 </div>
 
 <style>
@@ -361,6 +395,32 @@
 	.own label:focus-within {
 		outline: 3px solid currentColor;
 		outline-offset: 3px;
+	}
+	.problem {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		padding: 8px 12px;
+		border-left: 3px solid var(--bad);
+		border-radius: 8px;
+		background: #2b2319;
+		color: var(--bad);
+		font-weight: 600;
+	}
+	.problem svg {
+		flex: none;
+		stroke: var(--bad);
+	}
+	.still {
+		margin-top: 26px;
+	}
+	.still img {
+		width: 100%;
+		border: 1px solid var(--line);
+		border-radius: 16px;
+	}
+	.still figcaption {
+		margin-top: 12px;
 	}
 
 	@media (max-width: 1080px) {

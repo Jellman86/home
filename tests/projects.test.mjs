@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { loadTs } from './load-ts.mjs';
 
 const birds = await loadTs('src/lib/yawamf/birds.ts');
 const { savedSpecies } = await loadTs('src/lib/feeder.ts');
-const { questions, verdict } = await loadTs('src/lib/yawamf/quiz.ts');
+const { questions, verdict, nextRound } = await loadTs('src/lib/yawamf/quiz.ts');
 const { scored, sortByScore, standardScore } = await loadTs('src/lib/yawamf/scores.ts');
 const { judge } = await loadTs('src/lib/optimisarr/gates.ts');
 const { journeys } = await loadTs('src/lib/optimisarr/journey.ts');
@@ -62,11 +62,27 @@ test('raising the score only ever moves photos to waiting', () => {
 	for (const p of scored) assert.ok(photo(p.photo), p.photo);
 });
 
+test('the quiz never advances without an answer or past the end', () => {
+	assert.equal(nextRound(0, false, 8), 0);
+	assert.equal(nextRound(7, true, 8), 8);
+	assert.equal(nextRound(8, true, 8), 8);
+	assert.equal(nextRound(9, true, 8), 9);
+});
+
+test('yawamf mobile poster, bluetit crop and thumbnails stay light', () => {
+	const thumb = (name) => existsSync(`static/media/yawamf/birds/thumbs/${name}.webp`);
+	for (const visitor of birds.regulars(savedSpecies)) assert.ok(thumb(visitor.photo), visitor.name);
+	for (const p of scored) assert.ok(thumb(p.photo), p.photo);
+	assert.ok(statSync('static/media/yawamf/birds/bluetit.webp').size <= 46_080);
+	assert.ok(statSync('static/media/yawamf/robin-phone.webp').size <= 107_520);
+});
+
 test('a copy must look right and save enough before it passes', () => {
 	assert.equal(judge(1000, 500, 40, 36).pass, true);
 	assert.match(judge(1000, 500, 30, 36).reason, /detail/);
 	assert.match(judge(1000, 900, 45, 36).reason, /space/);
 	assert.equal(judge(1000, 1200, 45, 36).gates[3].value, 'Bigger');
+	assert.equal(judge(1000, 1000, Infinity, 36).gates[3].value, 'Same size');
 	assert.equal(judge(1000, 500, Infinity, 36).gates[2].value, 'Identical');
 });
 

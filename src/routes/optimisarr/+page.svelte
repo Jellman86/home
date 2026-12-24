@@ -2,15 +2,44 @@
 	import { base } from '$app/paths';
 	import Bench from '$lib/optimisarr/Bench.svelte';
 	import Seo from '$lib/Seo.svelte';
+	import { repositories } from '$lib/site';
 	import { application } from '$lib/structured';
 
 	const media = `${base}/media/optimisarr`;
 	const description =
-		'Optimisarr re-encodes your video, music and pictures to save space, checks every copy, and keeps the original until you’re happy.';
+		'Optimisarr re-encodes your Plex, Jellyfin or plain folder media libraries to save space, checks every copy, and keeps originals until you’re happy.';
+
+	const screens = [
+		{
+			file: 'dashboard',
+			name: 'Dashboard',
+			about: 'What you’ve saved so far, what’s running now and anything waiting for you.',
+			alt: 'Optimisarr’s dashboard showing 171 GB saved, one film encoding and three machines'
+		},
+		{
+			file: 'queue',
+			name: 'Queue',
+			about: 'Every file on its way through, and why one failed.',
+			alt: 'Optimisarr’s queue with one film encoding, two waiting, two passed and one failed'
+		},
+		{
+			file: 'checked',
+			name: 'A finished file',
+			about: 'All the checks passed, and the original hasn’t been touched yet.',
+			alt: 'A finished job with every check passed, including length, audio tracks and picture quality'
+		},
+		{
+			file: 'quarantine',
+			name: 'Quarantine',
+			about: 'Play the two side by side before you let the original go.',
+			alt: 'A replaced film in quarantine, with the original and the smaller copy side by side'
+		}
+	];
+	let shown = $state.raw(screens[0]);
 </script>
 
 <Seo
-	title="Optimisarr | Shrink your media library safely"
+	title="Optimisarr | Shrink your Plex or Jellyfin library safely"
 	{description}
 	theme="#17171a"
 	icon="optimisarr"
@@ -54,15 +83,24 @@
 <section class="block">
 	<h2>The real thing does this for a whole library</h2>
 	<p class="lead">Video, music and pictures, with every saving counted. The titles here are made up.</p>
-	<img
-		src="{media}/dashboard-1440.webp"
-		srcset="{media}/dashboard-720.webp 720w, {media}/dashboard-1440.webp 1440w"
-		sizes="(max-width: 800px) 100vw, 1100px"
-		width="1440"
-		height="1158"
-		loading="lazy"
-		alt="Optimisarr dashboard showing 171 GB saved on a sample library, one encode running and three machines"
-	/>
+	<div class="pick" role="group" aria-label="Choose a screen">
+		{#each screens as screen (screen.file)}
+			<button type="button" aria-pressed={screen === shown} onclick={() => (shown = screen)}>
+				{screen.name}
+			</button>
+		{/each}
+	</div>
+	<figure>
+		<a class="shot" href="{media}/{shown.file}.webp">
+			<img src="{media}/{shown.file}.webp" width="1158" height="820" loading="lazy" alt={shown.alt} />
+		</a>
+		<figcaption aria-live="polite">{shown.about}</figcaption>
+	</figure>
+	<div class="row">
+		<a class="btn" href="{base}/optimisarr/setup/">Set it up</a>
+		<a class="btn quiet" href="{repositories.optimisarr}/blob/main/docs/index.md">Read the docs</a>
+		<a class="btn quiet" href={repositories.optimisarr}>See the code on GitHub</a>
+	</div>
 </section>
 
 <style>
@@ -80,9 +118,16 @@
 		margin-top: 6px;
 		color: var(--muted);
 	}
+	figure {
+		max-width: 1158px;
+		margin-block: 18px 24px;
+	}
+	figcaption {
+		margin-top: 12px;
+		color: var(--muted);
+	}
 	img {
 		width: 100%;
-		margin-top: 22px;
 		border: 1px solid var(--line);
 		border-radius: 14px;
 	}

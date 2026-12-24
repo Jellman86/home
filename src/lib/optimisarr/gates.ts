@@ -19,7 +19,7 @@ export function judge(before: number, after: number, score: number, passMark: nu
 		},
 		{
 			name: 'Worth doing',
-			value: saving > 0 ? `${Math.round(saving * 100)}% smaller` : 'Bigger',
+			value: after === before ? 'Same size' : saving > 0 ? `${Math.round(saving * 100)}% smaller` : 'Bigger',
 			pass: small
 		}
 	];

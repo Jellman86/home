@@ -1,5 +1,6 @@
 // Uses every page of the built site in a real browser.
 // BROWSER=webkit checks Safari's engine. BROWSER_CHANNEL=chrome uses installed Chrome.
+// JOBS=2 runs fewer checks at once, for a machine that is busy with other work.
 import * as playwright from 'playwright';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -187,6 +188,70 @@ checks['every set of choices shows which one is chosen'] = async () => {
 		await page.close();
 	}
 };
+checks['the quiz ignores double-taps and returns focus on restart'] = async () => {
+	const page = await open('yawamf/guess/');
+	await page.waitForLoadState('networkidle');
+	for (const [i, choice] of ['Blue tit', 'Robin', 'Dunnock', 'Jackdaw', 'Stock dove', 'Carrion crow', 'Wood pigeon', 'Magpie'].entries()) {
+		await page.getByRole('button', { name: choice, exact: true }).click();
+		await page.getByText(/^Yes, /).waitFor();
+		if (i < 7) await press(page, 'Next photo');
+	}
+	await page.getByRole('button', { name: 'See your score' }).evaluate((button) => {
+		button.click();
+		button.click();
+	});
+	assert.match(await text(page, '.result'), /You got 8 out of 8/);
+	await press(page, 'Play again');
+	await page.waitForFunction(() => document.activeElement?.textContent?.trim() === 'Great tit');
+};
+checks['yawamf hero stacks on mid widths and defers video fetch'] = async () => {
+	const mid = await open('yawamf/', { width: 900, height: 750 });
+	const stacked = await mid.evaluate(() => getComputedStyle(document.querySelector('.sign')).position);
+	assert.equal(stacked, 'static', 'hero should stack below 1020px');
+	await mid.close();
+	const still = await open('yawamf/', { width: 390, height: 844, reducedMotion: 'reduce' });
+	await still.waitForTimeout(400);
+	const fetched = await still.evaluate(() => performance.getEntriesByType('resource').filter((r) => r.name.includes('robin.mp4')).length);
+	assert.equal(fetched, 0, 'reduced motion should not fetch robin.mp4 before Play');
+	await still.locator('.pause').click();
+	await still.waitForFunction(() => performance.getEntriesByType('resource').some((r) => r.name.includes('robin.mp4')));
+	await still.close();
+};
+checks['yawamf visitors, unsure, setup and footer hold up on phones'] = async () => {
+	const visitors = await open('yawamf/visitors/', { width: 390, height: 844 });
+	await visitors.getByRole('button', { name: /Eurasian Wren/ }).click();
+	const cols = await visitors.evaluate(() => getComputedStyle(document.querySelector('.card')).gridTemplateColumns.split(' ').length);
+	assert.equal(cols, 1, 'unphotographed visitor card should be single column on phone');
+	await visitors.close();
+	const unsure = await open('yawamf/unsure/', { width: 390, height: 844, reducedMotion: 'reduce' });
+	const pileCols = await unsure.evaluate(() => getComputedStyle(document.querySelector('.ask ul')).gridTemplateColumns.split(' ').length);
+	assert.equal(pileCols, 1, 'unsure piles should use one compact column on phone');
+	await unsure.locator('#score').fill('80');
+	await unsure.waitForFunction(() => /2 waiting, 10 named/.test(document.querySelector('[role=status]')?.textContent ?? ''));
+	await unsure.close();
+	const setup = await open('yawamf/setup/');
+	const dl = await setup.locator('pre').first().innerText();
+	assert.match(dl, /curl -fLO/);
+	assert.notEqual(await setup.locator('footer a[href$="/privacy"]').getAttribute('data-sveltekit-reload'), null);
+	await setup.close();
+};
+checks['each project shows the app, its docs and its code'] = async () => {
+	for (const [path, repository] of [['yawamf/', 'YetAnother-WhosAtMyFeeder'], ['optimisarr/', 'optimisarr'], ['hortiplanner/', 'hortiplanner']]) {
+		const page = await open(path);
+		const link = (name) => page.locator('main').getByRole('link', { name }).getAttribute('href');
+		assert.equal(await link('See the code on GitHub'), `https://github.com/Jellman86/${repository}`);
+		assert.equal(await link('Read the docs'), `https://github.com/Jellman86/${repository}/blob/main/docs/index.md`);
+		if (path !== 'optimisarr/') assert.ok((await page.locator('figure img').count()) >= 2, path);
+		await page.close();
+	}
+	const page = await open('optimisarr/');
+	for (const name of ['Queue', 'A finished file', 'Quarantine', 'Dashboard']) {
+		await press(page, name);
+		assert.ok(await page.locator('figure img').evaluate((img) => img.decode().then(() => img.naturalWidth > 1000)), name);
+		assert.equal(await page.locator('[aria-label="Choose a screen"] [aria-pressed=true]').innerText(), name);
+	}
+	await page.close();
+};
 checks['commands copy'] = async () => {
 	const page = await open('optimisarr/setup/');
 	await page.evaluate(() => {
@@ -260,12 +325,106 @@ checks['the old ship and the Plex handoff still work'] = async () => {
 	await ship.getByRole('button', { name: 'Return to ship' }).waitFor();
 	assert.deepEqual(ship.errors.filter((error) => !/WebGL/.test(error)), []);
 };
+checks['optimisarr bench clears transparency, marks equal size and works without JS'] = async () => {
+	const page = await open('optimisarr/');
+	await page.getByText(/Ready to replace/).waitFor();
+	const makePng = (fn) =>
+		page.evaluate(async (source) => {
+			const c = document.createElement('canvas');
+			c.width = 200;
+			c.height = 200;
+			new Function('ctx', source)(c.getContext('2d'));
+			const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/png'));
+			return Array.from(new Uint8Array(await blob.arrayBuffer()));
+		}, fn);
+	const transparent = Buffer.from(await makePng('ctx.fillStyle="#f00";ctx.fillRect(60,60,80,80);'));
+	await page.locator('input[type=file]').setInputFiles({ name: 'alpha.png', mimeType: 'image/png', buffer: transparent });
+	await page.waitForTimeout(250);
+	const corner = await page.evaluate(() => Array.from(document.querySelector('canvas').getContext('2d').getImageData(10, 10, 1, 1).data));
+	assert.ok(corner[0] < 25 && corner[1] < 25 && corner[2] < 25, `expected cleared backdrop, got ${corner}`);
+	const solid = Buffer.from(await makePng('ctx.fillStyle="#fff";ctx.fillRect(0,0,200,200);'));
+	await page.locator('input[type=file]').setInputFiles({ name: 'solid.png', mimeType: 'image/png', buffer: solid });
+	await page.getByText('Same size').waitFor();
+	await page.locator('input[type=file]').setInputFiles('README.md');
+	await page.getByText('That picture wouldn’t open').waitFor();
+	assert.equal(await page.locator('.own .problem svg').count(), 1);
+	await page.close();
+	const nojs = await browser.newContext({ javaScriptEnabled: false });
+	const plain = await nojs.newPage();
+	await plain.goto(site.url + 'optimisarr/');
+	assert.equal(await plain.locator('.bench').isVisible(), false);
+	assert.ok(await plain.locator('noscript img').evaluate((img) => img.complete && img.naturalWidth > 0));
+	assert.doesNotMatch(await plain.locator('main').innerText(), /Squeezing/);
+	await nojs.close();
+};
+checks['optimisarr mobile order, focus padding, journey and privacy link work'] = async () => {
+	const page = await open('optimisarr/', { width: 390, height: 844 });
+	const order = await page.evaluate(() => {
+		const main = document.querySelector('main');
+		const footer = document.querySelector('footer');
+		const nav = document.querySelector('nav');
+		return {
+			footerAfterMain: !!(footer && main.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING),
+			navBorderTop: parseFloat(getComputedStyle(nav).borderTopWidth),
+			scrollPadBottom: parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom),
+			hasPrivacy: !!document.querySelector('footer a[href$="/privacy"][data-sveltekit-reload]')
+		};
+	});
+	assert.equal(order.footerAfterMain, true);
+	assert.ok(order.navBorderTop >= 1);
+	assert.ok(order.scrollPadBottom >= 70);
+	assert.equal(order.hasPrivacy, true);
+	await page.close();
+	const journey = await open('optimisarr/journey/', { width: 390, height: 844, reducedMotion: 'reduce' });
+	await journey.waitForLoadState('networkidle');
+	assert.equal(await journey.locator('.bays section').first().locator('.empty').getAttribute('aria-hidden'), 'true');
+	assert.match(await text(journey, '.step-label'), /Step 1 of 6: Found/);
+	const y1 = (await journey.getByRole('button', { name: 'Next step' }).boundingBox()).y;
+	await press(journey, 'Next step');
+	await journey.getByText('Step 2 of 6: Encode').waitFor();
+	const y2 = (await journey.getByRole('button', { name: 'Next step' }).boundingBox()).y;
+	assert.equal(Math.round(y1), Math.round(y2));
+	await journey.close();
+	const hw = await open('optimisarr/hardware/', { width: 390, height: 844 });
+	const stacked = await hw.evaluate(() => {
+		const [a, b] = [...document.querySelectorAll('.pair img')].map((el) => el.getBoundingClientRect());
+		return b.top >= a.bottom - 1 && a.width > 240;
+	});
+	assert.equal(stacked, true);
+	await hw.close();
+};
+checks['hortiplanner setup demo, front page, year ticks, mobile tabs and privacy link work'] = async () => {
+	const setup = await open('hortiplanner/setup/');
+	assert.match(await text(setup, 'pre'), /Demo__Enabled:\s*"true"/);
+	assert.match(await text(setup, 'ol'), /Data and backups/);
+	assert.match(await text(setup, 'ol'), /false/);
+	await setup.close();
+	const home = await open('hortiplanner/', { width: 390, height: 844 });
+	assert.match(await text(home, '.lead'), /nurser/i);
+	assert.equal(await home.locator('main a[href$="/hortiplanner/setup/"]').count(), 1);
+	assert.equal(await home.locator('header a[href$="/privacy"][data-sveltekit-reload]').count(), 1);
+	const tabs = await home.evaluate(() => {
+		const active = document.querySelector('nav a[aria-current="page"]').getBoundingClientRect();
+		const other = document.querySelector('nav a:not([aria-current])').getBoundingClientRect();
+		return { activeHeight: active.height, otherHeight: other.height, activeTop: active.top, otherTop: other.top };
+	});
+	assert.ok(tabs.activeHeight > tabs.otherHeight + 3 && tabs.activeTop < tabs.otherTop - 2, JSON.stringify(tabs));
+	await home.close();
+	const year = await open('hortiplanner/year/');
+	const ticks = await year.locator('.ticks').evaluate((el) => ({
+		hidden: el.getAttribute('aria-hidden'),
+		letters: [...el.children].map((c) => c.textContent.trim()).join('')
+	}));
+	assert.equal(ticks.hidden, 'true');
+	assert.equal(ticks.letters, 'JFMAMJJASOND');
+	await year.close();
+};
 
 const only = process.argv[2];
 const queue = Object.entries(checks).filter(([name]) => !only || name.includes(only));
 let failed = 0;
 // A few at a time: enough to be quick, few enough that timings stay honest.
-await Promise.all(Array.from({ length: 5 }, async () => {
+await Promise.all(Array.from({ length: Number(process.env.JOBS) || 5 }, async () => {
 	for (let next; (next = queue.shift()); ) {
 		const [name, check] = next;
 		try {

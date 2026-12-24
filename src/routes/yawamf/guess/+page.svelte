@@ -3,33 +3,39 @@
 	import { base } from '$app/paths';
 	import Seo from '$lib/Seo.svelte';
 	import { breadcrumb } from '$lib/structured';
-	import { questions, verdict } from '$lib/yawamf/quiz';
+	import { nextRound, questions, verdict } from '$lib/yawamf/quiz';
 
 	let round = $state(0);
 	let answers = $state<string[]>([]);
 	let choices = $state<HTMLElement>();
 	let next = $state<HTMLButtonElement>();
 
-	const finished = $derived(round === questions.length);
+	const finished = $derived(round >= questions.length);
 	const question = $derived(questions[Math.min(round, questions.length - 1)]);
 	const given = $derived(answers[round]);
 	const right = $derived(answers.filter((answer, i) => answer === questions[i].answer).length);
 	const photo = (file: string) => `${base}/media/yawamf/birds/${file}.webp`;
+	const thumb = (file: string) => `${base}/media/yawamf/birds/thumbs/${file}.webp`;
 
 	async function answer(choice: string) {
+		if (finished || answers[round] !== undefined) return;
 		answers[round] = choice;
 		await tick();
 		next?.focus();
 	}
 	async function advance() {
-		round += 1;
+		const target = nextRound(round, answers[round] !== undefined, questions.length);
+		if (target === round) return;
+		round = target;
 		await tick();
 		if (finished) next?.focus();
 		else choices?.querySelector('button')?.focus();
 	}
-	function restart() {
+	async function restart() {
 		round = 0;
 		answers = [];
+		await tick();
+		choices?.querySelector('button')?.focus();
 	}
 </script>
 
@@ -53,7 +59,7 @@
 			<ul class="recap">
 				{#each questions as q, i (q.photo)}
 					<li class:wrong={answers[i] !== q.answer}>
-						<img src={photo(q.photo)} alt="" width="200" height="200" />
+						<img src={thumb(q.photo)} alt="" width="84" height="84" />
 						<b>{q.answer}</b>
 						<span>{answers[i] === q.answer ? 'You got it' : `You said ${answers[i].toLowerCase()}`}</span>
 					</li>
@@ -256,12 +262,15 @@
 	@media (max-width: 800px) {
 		.game {
 			grid-template-columns: minmax(0, 1fr);
+			min-height: 0;
 		}
 		.picture {
-			max-height: none;
+			max-height: 460px;
+			margin-inline: auto;
 			aspect-ratio: 1.1;
 		}
 		.picture:has(.recap) {
+			max-height: none;
 			aspect-ratio: auto;
 		}
 	}

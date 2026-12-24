@@ -11,6 +11,18 @@
 	let needed = $state(94);
 	const piles = $derived(sortByScore(scored, needed));
 	const duration = $derived(prefersReducedMotion.current ? 0 : 380);
+	const thumb = (file: string) => `${base}/media/yawamf/birds/thumbs/${file}.webp`;
+	let summary = $state('');
+	// Wait until the slider pauses so screen readers aren't spammed while dragging.
+	$effect(() => {
+		const waiting = piles.waiting.length;
+		const named = piles.named.length;
+		const score = needed;
+		const timer = setTimeout(() => {
+			summary = `${waiting} waiting, ${named} named at ${score}%.`;
+		}, 350);
+		return () => clearTimeout(timer);
+	});
 	// A photo flies from one pile to the other rather than vanishing.
 	const [send, receive] = crossfade({
 		duration: () => (prefersReducedMotion.current ? 0 : 380),
@@ -33,9 +45,11 @@
 	<ul>
 		{#each photos as photo (photo.photo)}
 			<li in:receive={{ key: photo.photo }} out:send={{ key: photo.photo }} animate:flip={{ duration }}>
-				<img src="{base}/media/yawamf/birds/{photo.photo}.webp" alt="" width="200" height="200" />
-				<b>{photo.name}{sure ? '' : '?'}</b>
-				{photo.score}% sure
+				<img src={thumb(photo.photo)} alt="" width="112" height="112" />
+				<span>
+					<b>{photo.name}{sure ? '' : '?'}</b>
+					{photo.score}% sure
+				</span>
 			</li>
 		{/each}
 	</ul>
@@ -53,6 +67,7 @@
 				Standard, {standardScore}%
 			</button>
 		</div>
+		<span class="sr-only" role="status" aria-live="polite">{summary}</span>
 	</div>
 	<div class="piles">
 		<section class="ask">
@@ -219,8 +234,26 @@
 			line-height: 1.35;
 		}
 		ul {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 10px 8px;
+			grid-template-columns: 1fr;
+			gap: 8px;
+			margin-top: 14px;
+		}
+		li {
+			display: grid;
+			grid-template-columns: 44px minmax(0, 1fr);
+			gap: 0 8px;
+			align-items: center;
+			font-size: 13px;
+			line-height: 1.25;
+		}
+		li img {
+			width: 44px;
+			height: 44px;
+			margin-bottom: 0;
+			border-radius: 9px;
+		}
+		li b {
+			font-size: 14px;
 		}
 	}
 </style>

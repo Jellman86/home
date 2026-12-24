@@ -110,20 +110,24 @@ deploy:
 		</ol>
 	</div>
 	<div class="pair">
-		<img
-			src="{base}/media/optimisarr/mac.webp"
-			width="640"
-			height="1034"
-			loading="lazy"
-			alt="The Mac menu bar app part way through an encode, using sample media"
-		/>
-		<img
-			src="{base}/media/optimisarr/windows.webp"
-			width="640"
-			height="1106"
-			loading="lazy"
-			alt="The Windows tray app part way through an encode, using sample media"
-		/>
+		<a class="shot" href="{base}/media/optimisarr/mac.webp">
+			<img
+				src="{base}/media/optimisarr/mac.webp"
+				width="640"
+				height="1034"
+				loading="lazy"
+				alt="The Mac menu bar app part way through an encode, using sample media"
+			/>
+		</a>
+		<a class="shot" href="{base}/media/optimisarr/windows.webp">
+			<img
+				src="{base}/media/optimisarr/windows.webp"
+				width="640"
+				height="1106"
+				loading="lazy"
+				alt="The Windows tray app part way through an encode, using sample media"
+			/>
+		</a>
 	</div>
 </section>
 
@@ -157,8 +161,11 @@ deploy:
 		align-items: flex-start;
 		gap: 16px;
 	}
-	.pair img {
+	.pair a {
 		width: calc(50% - 8px);
+	}
+	.pair img {
+		width: 100%;
 		border-radius: 14px;
 	}
 
@@ -166,6 +173,16 @@ deploy:
 		.choice,
 		.helpers {
 			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	@media (max-width: 600px) {
+		.pair {
+			flex-direction: column;
+			align-items: center;
+		}
+		.pair a {
+			width: min(100%, 340px);
 		}
 	}
 </style>

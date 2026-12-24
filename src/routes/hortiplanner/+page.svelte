@@ -14,6 +14,7 @@
 		undo
 	} from '$lib/hortiplanner/tray';
 	import Seo from '$lib/Seo.svelte';
+	import { repositories } from '$lib/site';
 	import { application } from '$lib/structured';
 
 	const media = `${base}/media/hortiplanner`;
@@ -47,7 +48,10 @@
 
 <div class="leaf bench">
 	<h1>You do the plants. The book fills itself in.</h1>
-	<p class="lead">Here’s a tray of coneflowers. Press what happened.</p>
+	<p class="lead">
+		Open-source record keeping for small plant nurseries, built for a phone at the bench. Press what happened
+		to this tray of coneflowers.
+	</p>
 	<div
 		class="tray"
 		role="img"
@@ -119,24 +123,60 @@
 			Jobs due, what’s ready to sell and what needs a look, without anyone typing up notes at the end of the
 			day.
 		</p>
-		<img
-			src="{media}/record-work-1600.webp"
-			srcset="{media}/record-work-800.webp 800w, {media}/record-work-1600.webp 1600w"
-			sizes="(max-width: 860px) 100vw, 60vw"
-			width="1600"
-			height="1000"
-			loading="lazy"
-			alt="Hortiplanner’s Record work screen on a computer, using sample data"
-		/>
+		<a class="shot" href="{media}/record-work-1600.webp">
+			<img
+				src="{media}/record-work-1600.webp"
+				srcset="{media}/record-work-800.webp 800w, {media}/record-work-1600.webp 1600w"
+				sizes="(max-width: 860px) 100vw, 60vw"
+				width="1600"
+				height="1000"
+				loading="lazy"
+				alt="Hortiplanner’s Record work screen on a computer, using sample data"
+			/>
+		</a>
 	</div>
-	<img
-		class="phone"
-		src="{media}/tray-phone.webp"
-		width="460"
-		height="1085"
-		loading="lazy"
-		alt="A tray open on a phone, with large buttons for the likely next step"
-	/>
+	<a class="shot" href="{media}/tray-phone.webp">
+		<img
+			class="phone"
+			src="{media}/tray-phone.webp"
+			width="460"
+			height="1085"
+			loading="lazy"
+			alt="A tray open on a phone, with large buttons for the likely next step"
+		/>
+	</a>
+</section>
+
+<section class="spread screens">
+	<figure>
+		<a class="shot" href="{media}/production.webp">
+			<img
+				src="{media}/production.webp"
+				width="1440"
+				height="900"
+				loading="lazy"
+				alt="The Production screen, listing trays with their plant, stage, place, pot and supplier"
+			/>
+		</a>
+		<figcaption><b>Every tray, and where it is.</b> Filter by stage, place or supplier.</figcaption>
+	</figure>
+	<figure>
+		<a class="shot" href="{media}/seed-stock.webp">
+			<img
+				src="{media}/seed-stock.webp"
+				width="1440"
+				height="900"
+				loading="lazy"
+				alt="The Seed stock screen, showing what is left of three packets and when to sow them by"
+			/>
+		</a>
+		<figcaption><b>What seed is left.</b> And when to sow it by.</figcaption>
+	</figure>
+	<div class="row">
+		<a class="btn" href="{base}/hortiplanner/setup/">Set up Hortiplanner</a>
+		<a class="btn quiet" href="{repositories.hortiplanner}/blob/main/docs/index.md">Read the docs</a>
+		<a class="btn quiet" href={repositories.hortiplanner}>See the code on GitHub</a>
+	</div>
 </section>
 
 <style>
@@ -226,16 +266,29 @@
 		gap: clamp(20px, 3vw, 48px);
 		align-items: center;
 	}
+	.screens {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: start;
+	}
+	.screens .row {
+		grid-column: 1 / -1;
+		margin-top: 0;
+	}
+	figcaption {
+		margin-top: 10px;
+	}
 	.spread div img {
-		width: 100%;
 		margin-top: 20px;
+	}
+	.spread :is(div, figure) img {
+		width: 100%;
 		border: 1px solid var(--line);
 		border-radius: 10px;
 	}
 	.phone {
-		justify-self: center;
 		width: 100%;
 		max-width: 230px;
+		margin-inline: auto;
 		border: 6px solid var(--ink);
 		border-radius: 22px;
 	}

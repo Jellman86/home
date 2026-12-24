@@ -36,6 +36,7 @@
         Username=hortiplanner;Password=change-me
       Passkeys__ServerDomain: localhost
       Passkeys__Origin: http://localhost:8080
+      Demo__Enabled: "true"
       TZ: Europe/London
 
 volumes:
@@ -72,7 +73,11 @@ volumes:
 		</li>
 		<li>
 			<h2>Load the example nursery</h2>
-			<p>Have a poke around before you add your own plants.</p>
+			<p>
+				Open Settings, then Data and backups to load it and have a poke around. Set
+				<code>Demo__Enabled</code> to <code>"false"</code> before adding real records, because records can be cleared
+				while it is on.
+			</p>
 		</li>
 	</ol>
 	<div class="row"><a class="btn" href={guide}>Full setup guide</a></div>

@@ -23,8 +23,8 @@
 
 	const download = `mkdir ya-wamf && cd ya-wamf
 B=https://raw.githubusercontent.com/Jellman86/YetAnother-WhosAtMyFeeder/main
-curl -O $B/docker-compose.monolith.yml
-curl -O $B/.env.example
+curl -fLO $B/docker-compose.monolith.yml
+curl -fLO $B/.env.example
 cp .env.example .env`;
 	// The variable really is spelled this way in the project.
 	const settings = $derived(`YAWAMF_MONALITHIC_TAG=${chosen.tag}
@@ -35,7 +35,7 @@ MQTT_PORT=1883
 TZ=Europe/London
 PUID=1000
 PGID=1000`);
-	const start = `mkdir -p config data/models
+	const start = `mkdir -p config data
 sudo chown -R "$(id -u):$(id -g)" config data
 docker compose -f docker-compose.monolith.yml up -d`;
 </script>
@@ -74,6 +74,9 @@ docker compose -f docker-compose.monolith.yml up -d`;
 				<h3>Fill in your settings</h3>
 				<p>
 					Open <code>.env</code> and change these to match your network.
+					<code>DOCKER_NETWORK</code> must be the existing Docker network Frigate and your MQTT broker are on,
+					and <code>PUID</code>/<code>PGID</code> should match the numbers from <code>id -u</code> and
+					<code>id -g</code>.
 					<span aria-live="polite">{chosen.hint}</span>
 				</p>
 			</div>

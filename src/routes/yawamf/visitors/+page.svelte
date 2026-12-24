@@ -12,6 +12,7 @@
 	let card = $state<HTMLElement>();
 
 	const photo = (file: string) => `${base}/media/yawamf/birds/${file}.webp`;
+	const thumb = (file: string) => `${base}/media/yawamf/birds/thumbs/${file}.webp`;
 	function choose(scientific: string) {
 		chosen = scientific;
 		if (matchMedia('(max-width: 800px)').matches) card?.scrollIntoView({ block: 'nearest' });
@@ -34,7 +35,7 @@
 		Sightings in {feeder.period}. One visit can count more than once. Choose a bird to meet it.
 	</p>
 	<div class="visitors">
-		<div class="card" bind:this={card} aria-live="polite">
+		<div class="card" class:has-photo={Boolean(bird?.photo)} bind:this={card} aria-live="polite">
 			{#if bird}
 				{#if bird.photo}
 					{#key bird.photo}
@@ -57,7 +58,7 @@
 				<li>
 					<button type="button" aria-pressed={visitor === bird} onclick={() => choose(visitor.scientific)}>
 						{#if visitor.photo}
-							<img src={photo(visitor.photo)} alt="" width="64" height="64" loading="lazy" />
+							<img src={thumb(visitor.photo)} alt="" width="64" height="64" loading="lazy" />
 						{:else}
 							<span class="blank" aria-hidden="true">?</span>
 						{/if}
@@ -163,6 +164,8 @@
 		}
 		.card {
 			position: static;
+		}
+		.card.has-photo {
 			display: grid;
 			grid-template-columns: 42% 1fr;
 		}

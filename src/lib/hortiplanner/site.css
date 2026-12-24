@@ -1,3 +1,51 @@
+/* Metric-matched local fallbacks keep headings and body copy from shifting on swap. */
+@font-face {
+	font-family: 'Source Serif Fallback';
+	font-weight: 100 499;
+	src: local('Georgia');
+	size-adjust: 96%;
+	ascent-override: 107%;
+	descent-override: 34%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Source Serif Fallback';
+	font-weight: 500 900;
+	src: local('Georgia Bold'), local('Georgia');
+	size-adjust: 94%;
+	ascent-override: 109%;
+	descent-override: 34.5%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Source Serif Fallback';
+	font-style: italic;
+	font-weight: 100 900;
+	src: local('Georgia Italic'), local('Georgia');
+	size-adjust: 97%;
+	ascent-override: 108%;
+	descent-override: 34%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Source Sans Fallback';
+	font-weight: 100 550;
+	src: local('Arial');
+	size-adjust: 95%;
+	ascent-override: 105%;
+	descent-override: 40%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Source Sans Fallback';
+	font-weight: 551 900;
+	src: local('Arial Bold'), local('Arial');
+	size-adjust: 91%;
+	ascent-override: 110%;
+	descent-override: 42%;
+	line-gap-override: 0%;
+}
+
 :root {
 	color-scheme: light;
 	--glass: #2b4a3a;
@@ -9,7 +57,7 @@
 	--sow: #e6c65c;
 	--grow: #7fa66b;
 	--sell: #d46f56;
-	--serif: 'Source Serif 4 Variable', Georgia, serif;
+	--serif: 'Source Serif 4 Variable', 'Source Serif Fallback', Georgia, serif;
 	--leaf: clamp(20px, 3.2vw, 52px);
 }
 
@@ -18,14 +66,15 @@ body {
 	color: var(--ink);
 	font:
 		400 18px/1.5 'Source Sans 3 Variable',
+		'Source Sans Fallback',
 		system-ui,
 		sans-serif;
 }
 h1,
 h2 {
 	font-family: var(--serif);
-	font-weight: 600;
-	letter-spacing: -0.015em;
+	font-weight: 560;
+	letter-spacing: -0.022em;
 	line-height: 1.08;
 }
 h1 {

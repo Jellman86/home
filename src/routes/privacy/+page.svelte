@@ -14,7 +14,7 @@
 	description="What pownet.uk does and doesn’t collect, and how private homelab utilities on the domain, including Drive Rsync, use Google data."
 	theme="#ffffff"
 	card="home"
-	cardAlt="Three coloured panels: YA-WAMF, Optimisarr and Hortiplanner"
+	cardAlt="The Jellman86 home page with three panels: YA-WAMF in yellow with a blue tit icon, Optimisarr in dark grey with a colourful wave icon, and Hortiplanner in sage green with a ledger icon"
 />
 
 <header><a href="{base}/">Jellman86</a></header>

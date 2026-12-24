@@ -58,3 +58,9 @@ export function verdict(right: number, of: number): string {
 	if (right >= of / 2) return 'Not bad. Those crows are hard.';
 	return 'The blurry ones aren’t fair, really.';
 }
+
+/** Steps forward only when the current round has an answer, and never past the end. */
+export function nextRound(round: number, answered: boolean, total: number): number {
+	if (!answered || round >= total) return round;
+	return round + 1;
+}

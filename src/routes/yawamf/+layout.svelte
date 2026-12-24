@@ -36,10 +36,13 @@
 <main id="content">{@render children()}</main>
 <footer>
 	<p><b>Yet Another WhosAtMyFeeder</b><br />Version {version.current}. Free and open source.</p>
-	<a href="https://yetanotherwhosatmyfeeder.pownet.uk">Live feeder</a>
-	<a href="{repository}/blob/main/docs/index.md">Docs</a>
-	<a href={repository}>Source on GitHub</a>
-	<a href="{base}/" data-sveltekit-reload>Made by Jellman86</a>
+	<div class="links">
+		<a href="https://yetanotherwhosatmyfeeder.pownet.uk">Live feeder</a>
+		<a href="{repository}/blob/main/docs/index.md">Docs</a>
+		<a href={repository}>Source on GitHub</a>
+		<a href="{base}/privacy" data-sveltekit-reload>Privacy</a>
+		<a href="{base}/" data-sveltekit-reload>Made by Jellman86</a>
+	</div>
 </footer>
 
 <style>
@@ -83,13 +86,18 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 8px 28px;
+		gap: 12px 28px;
 		padding: 36px var(--gutter) 48px;
 		background: var(--navy);
 		color: #fff;
 	}
 	footer p {
 		margin-right: auto;
+	}
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 24px;
 	}
 	footer a {
 		padding: 8px 0;
@@ -109,7 +117,7 @@
 		}
 	}
 
-	@media (max-width: 800px) {
+	@media (max-width: 920px) {
 		footer p {
 			flex-basis: 100%;
 		}

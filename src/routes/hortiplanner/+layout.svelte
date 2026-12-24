@@ -1,6 +1,6 @@
 <script lang="ts">
-	import '@fontsource-variable/source-serif-4/opsz.css';
-	import '@fontsource-variable/source-serif-4/opsz-italic.css';
+	import '@fontsource-variable/source-serif-4/wght.css';
+	import '@fontsource-variable/source-serif-4/wght-italic.css';
 	import '@fontsource-variable/source-sans-3';
 	import '$lib/reset.css';
 	import '$lib/hortiplanner/site.css';
@@ -28,6 +28,7 @@
 		<a href="{repository}/blob/main/docs/index.md">Docs</a>
 		<a href={repository}>Source on GitHub</a>
 		<a href="{base}/" data-sveltekit-reload>Made by Jellman86</a>
+		<a href="{base}/privacy" data-sveltekit-reload>Privacy</a>
 	</header>
 	<div class="book">
 		<nav aria-label="Hortiplanner">
@@ -105,16 +106,20 @@
 		width: 58px;
 	}
 	nav a:nth-child(1) {
-		background: #e6c65c;
+		--tab: #e6c65c;
+		background: var(--tab);
 	}
 	nav a:nth-child(2) {
-		background: #e7a08d;
+		--tab: #e7a08d;
+		background: var(--tab);
 	}
 	nav a:nth-child(3) {
-		background: #a9c4dd;
+		--tab: #a9c4dd;
+		background: var(--tab);
 	}
 	nav a:nth-child(4) {
-		background: #c9b8dc;
+		--tab: #c9b8dc;
+		background: var(--tab);
 	}
 	main {
 		display: grid;
@@ -132,39 +137,50 @@
 			padding: 0 8px 20px;
 		}
 		header {
-			gap: 0 16px;
+			gap: 0 14px;
 		}
 		header .name {
 			flex-basis: 100%;
 		}
 		header a:not(.name) {
-			font-size: 15px;
+			font-size: 14px;
 		}
 		.book {
 			display: block;
 		}
 		nav {
 			flex-direction: row;
+			align-items: end;
 			gap: 4px;
-			padding: 6px 6px 0;
+			padding: 8px 6px 0;
 		}
 		nav a,
 		nav a:is(:hover, [aria-current]) {
+			display: flex;
 			flex: 1;
+			align-items: center;
+			justify-content: center;
 			width: auto;
-			padding: 10px 4px;
+			min-height: 44px;
+			padding: 6px 4px;
 			border-radius: 10px 10px 0 0;
-			font-size: 15px;
+			font-size: 14px;
 			line-height: 1.15;
 			text-align: center;
 			writing-mode: initial;
 		}
 		nav a {
-			box-shadow: inset 0 -8px 8px -8px #0005;
+			box-shadow: inset 0 -10px 10px -8px #0f1f1780;
 		}
 		nav a[aria-current] {
-			padding-bottom: 16px;
-			box-shadow: none;
+			position: relative;
+			z-index: 2;
+			min-height: 54px;
+			margin-bottom: -1px;
+			padding: 10px 4px 12px;
+			background: var(--paper);
+			box-shadow: inset 0 5px 0 var(--tab);
+			font-weight: 700;
 		}
 		main {
 			grid-template-rows: none;

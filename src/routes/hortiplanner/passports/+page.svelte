@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { base } from '$app/paths';
 	import Seo from '$lib/Seo.svelte';
 	import { repositories } from '$lib/site';
 	import { breadcrumb } from '$lib/structured';
@@ -89,7 +90,38 @@
 	</p>
 </div>
 
+<section class="spread">
+	<div>
+		<h2>Follow a batch in both directions</h2>
+		<p>Where it came from, where it went and what was done to it, on one page you can print.</p>
+	</div>
+	<a class="shot" href="{base}/media/hortiplanner/trace.webp">
+		<img
+			src="{base}/media/hortiplanner/trace.webp"
+			width="1440"
+			height="900"
+			loading="lazy"
+			alt="The Trace a batch screen for a batch of coneflowers, with its supplier, country of origin, cost and work done"
+		/>
+	</a>
+</section>
+
 <style>
+	.spread {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+		gap: clamp(20px, 3vw, 48px);
+		align-items: center;
+	}
+	.spread p {
+		margin-top: 10px;
+	}
+	.spread img {
+		width: 100%;
+		border: 1px solid var(--line);
+		border-radius: 10px;
+	}
+
 	.passport {
 		margin-top: 26px;
 		padding: 22px 24px;
@@ -160,6 +192,12 @@
 		}
 		button {
 			font-size: 19px;
+		}
+	}
+
+	@media (max-width: 860px) {
+		.spread {
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 </style>

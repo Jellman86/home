@@ -124,3 +124,9 @@ pre {
 		transition: none !important;
 	}
 }
+
+/* A screenshot opens at full size, which is how you read one on a phone. */
+.shot {
+	display: block;
+	cursor: zoom-in;
+}

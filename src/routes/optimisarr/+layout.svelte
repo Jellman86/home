@@ -20,7 +20,7 @@
 
 <a class="skip" href="#content">Skip to content</a>
 <div class="shell">
-	<aside>
+	<header>
 		<a class="logo" href="{base}/optimisarr/">
 			<img
 				src="{base}/media/optimisarr/icon-96.webp"
@@ -41,33 +41,39 @@
 				</a>
 			{/each}
 		</nav>
-		<div class="elsewhere">
-			<a href="{repository}/blob/main/docs/index.md">Docs</a>
-			<a href={repository}>Source on GitHub</a>
-			<a href="{repository}/releases/latest">Version {version.current}</a>
-			<a class="home" href="{base}/" data-sveltekit-reload>Made by Jellman86</a>
-		</div>
-	</aside>
+	</header>
 	<main id="content">{@render children()}</main>
+	<footer class="elsewhere">
+		<a href="{repository}/blob/main/docs/index.md">Docs</a>
+		<a href={repository}>Source on GitHub</a>
+		<a href="{repository}/releases/latest">Version {version.current}</a>
+		<a class="home" href="{base}/" data-sveltekit-reload>Made by Jellman86</a>
+		<a href="{base}/privacy" data-sveltekit-reload>Privacy</a>
+	</footer>
 </div>
 
 <style>
 	.shell {
 		display: grid;
 		grid-template-columns: 232px minmax(0, 1fr);
+		grid-template-rows: auto 1fr;
 		min-height: 100svh;
+		background: linear-gradient(90deg, #1f1f23 232px, transparent 232px);
 	}
-	aside {
+	header {
 		position: sticky;
 		top: 0;
+		z-index: 2;
+		grid-column: 1;
+		grid-row: 1;
 		display: flex;
 		flex-direction: column;
 		gap: 22px;
-		height: 100svh;
-		padding: 20px 14px;
+		padding: 20px 14px 12px;
 		background: #1f1f23;
 	}
-	aside a {
+	header a,
+	footer a {
 		text-decoration: none;
 	}
 	.logo {
@@ -104,8 +110,12 @@
 		stroke-width: 1.8;
 	}
 	.elsewhere {
+		grid-column: 1;
+		grid-row: 2;
+		align-self: end;
 		display: grid;
-		margin-top: auto;
+		padding: 12px 14px 20px;
+		background: #1f1f23;
 	}
 	.elsewhere a {
 		padding: 8px 12px;
@@ -117,33 +127,46 @@
 		text-decoration: underline;
 	}
 	main {
+		grid-column: 2;
+		grid-row: 1 / 3;
 		width: 100%;
 		max-width: 1360px;
 		padding: clamp(20px, 3vw, 44px);
 	}
 
+	@media (min-width: 801px) and (min-height: 560px) {
+		.elsewhere {
+			position: sticky;
+			bottom: 0;
+		}
+	}
+
 	@media (max-width: 800px) {
+		:global(html) {
+			scroll-padding-bottom: 88px;
+		}
 		.shell {
 			display: flex;
 			flex-direction: column;
+			background: none;
 			padding-bottom: 84px;
 		}
-		aside {
-			display: contents;
+		header {
+			position: static;
+			padding: 0;
+			background: none;
+			gap: 0;
 		}
 		.logo {
-			order: 0;
 			padding: 12px 16px 0;
 		}
-		main {
-			order: 1;
-		}
 		.elsewhere {
-			order: 2;
+			align-self: stretch;
 			grid-template-columns: 1fr 1fr;
 			margin: 12px 4px 0;
+			padding: 10px 0 0;
 			border-top: 1px solid var(--line);
-			padding-top: 10px;
+			background: none;
 		}
 		.elsewhere a {
 			padding: 12px;
@@ -155,6 +178,7 @@
 			display: grid;
 			grid-template-columns: repeat(4, 1fr);
 			padding: 6px 6px max(6px, env(safe-area-inset-bottom));
+			border-top: 1px solid var(--line);
 			background: #1f1f23;
 		}
 		nav a {

@@ -57,6 +57,11 @@
 		<span><i class="grow"></i>Grow on</span>
 		<span><i class="sell"></i>Sell</span>
 	</div>
+	<div class="ticks" aria-hidden="true">
+		{#each months as name, i (name)}
+			<span class:now={i === month}>{name[0]}</span>
+		{/each}
+	</div>
 	<ul class="crops">
 		{#each crops as crop (crop.name)}
 			<li>
@@ -117,9 +122,21 @@
 		margin-right: 6px;
 		border-radius: 3px;
 	}
+	.ticks {
+		display: grid;
+		grid-template-columns: repeat(12, 1fr);
+		margin-top: 22px;
+		color: var(--faded);
+		font-size: 13px;
+		font-weight: 600;
+		text-align: center;
+	}
+	.ticks .now {
+		color: var(--ink);
+	}
 	.crops {
 		gap: 18px;
-		margin-top: 22px;
+		margin-top: 8px;
 	}
 	.crops li {
 		padding: 0;
