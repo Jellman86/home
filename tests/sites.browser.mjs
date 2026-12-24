@@ -305,16 +305,25 @@ checks['the film goes where the page says it goes'] = async () => {
 };
 checks['the tray and the book agree'] = async () => {
 	const page = await open('hortiplanner/');
-	const plants = () => page.locator('.tray svg').count();
-	assert.equal(await plants(), 37);
+	const badge = () => text(page, '.tray .badge');
+	const photo = () => page.locator('.tray img').getAttribute('src');
+	assert.match(await badge(), /Germinated · 37 of 40/);
+	assert.match(await photo(), /potted\.webp$/);
 	await press(page, 'Lost a few');
-	assert.equal(await plants(), 35);
+	assert.match(await badge(), /Germinated · 35 of 40/);
 	assert.match(await page.locator('ol').innerText(), /Lost\s+−2/);
 	await press(page, 'Undo');
-	for (const job of ['Pricked out', 'Potted on', 'Ready for sale', 'Sold the tray']) await press(page, job);
-	assert.equal(await plants(), 0);
+	await press(page, 'Pricked out');
+	assert.match(await photo(), /bench\.webp$/);
+	await press(page, 'Potted on');
+	assert.match(await photo(), /growing\.webp$/);
+	await press(page, 'Ready for sale');
+	assert.match(await photo(), /summer\.webp$/);
+	await press(page, 'Sold the tray');
+	assert.match(await badge(), /Sold · 37 plants/);
 	await press(page, 'Start another tray');
-	assert.equal(await plants(), 40);
+	assert.match(await badge(), /Sown · 40 of 40/);
+	assert.match(await photo(), /seedlings\.webp$/);
 };
 checks['the year starts today and follows the arrow keys'] = async () => {
 	const page = await open('hortiplanner/year/');

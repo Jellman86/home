@@ -75,9 +75,6 @@
 		margin-right: auto;
 		font: 600 23px var(--serif);
 	}
-	header .name img {
-		border-radius: 10px;
-	}
 	.book {
 		display: grid;
 		flex: 1;

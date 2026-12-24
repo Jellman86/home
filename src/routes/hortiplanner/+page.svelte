@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { base } from '$app/paths';
-	import Seedling from '$lib/hortiplanner/Seedling.svelte';
 	import {
 		advance,
 		canLose,
@@ -9,7 +8,6 @@
 		ledger,
 		loseSome,
 		opening,
-		planted,
 		stages,
 		undo
 	} from '$lib/hortiplanner/tray';
@@ -21,10 +19,37 @@
 	const description =
 		'Hortiplanner keeps batch, stock and plant passport records for small plant nurseries, from a phone at the bench.';
 
+	const photos = [
+		{
+			file: 'seedlings',
+			alt: 'Newly emerged seedlings in black nursery module trays with white plant labels'
+		},
+		{
+			file: 'potted',
+			alt: 'Young green plants in black nursery trays with handwritten white plant labels'
+		},
+		{
+			file: 'bench',
+			alt: 'Glasshouse benches lined with trays of young plants growing on under glass'
+		},
+		{
+			file: 'growing',
+			alt: 'Nursery beds of cosmos and marigolds growing on outside the glasshouses'
+		},
+		{
+			file: 'summer',
+			alt: 'Golden rudbeckias and pink cosmos flowering outside the nursery glasshouses'
+		},
+		{
+			file: 'summer',
+			alt: 'Golden rudbeckias outside the glasshouses, now sold'
+		}
+	] as const;
+
 	let history = $state.raw(opening);
 	const current = $derived(history[history.length - 1]);
 	const stage = $derived(stages[current.stage]);
-	const plants = $derived(planted(history));
+	const photo = $derived(photos[current.stage]);
 	const lines = $derived(ledger(history));
 	const blank = $derived(Math.max(0, 8 - lines.length));
 </script>
@@ -52,18 +77,21 @@
 		Open-source record keeping for small plant nurseries, built for a phone at the bench. Press what happened
 		to this tray of coneflowers.
 	</p>
-	<div
-		class="tray"
-		role="img"
-		aria-label={isSold(history)
-			? 'The tray is empty. All its plants were sold.'
-			: `${current.alive} plants in a ${cells}-cell tray, ${stage.name.toLowerCase()}`}
-	>
-		{#each plants as alive, cell (cell)}
-			<span>
-				{#if alive}{#key stage.growth}<Seedling growth={stage.growth} {cell} />{/key}{/if}
-			</span>
-		{/each}
+	<div class="tray" class:sold={isSold(history)}>
+		<img
+			src="{media}/{photo.file}.webp"
+			width="800"
+			height="600"
+			alt={photo.alt}
+			fetchpriority="high"
+		/>
+		<span class="badge" aria-live="polite">
+			{#if isSold(history)}
+				Sold · {current.alive} plants
+			{:else}
+				{stage.name} · {current.alive} of {cells}
+			{/if}
+		</span>
 	</div>
 	<div class="label">
 		<b>Coneflower ‘Magnus’</b>
@@ -115,55 +143,6 @@
 	</dl>
 	<p class="note">A made-up tray. In the app you’d scan its label first.</p>
 </div>
-
-<section class="spread nursery">
-	<div class="intro">
-		<h2>Built for a real bench</h2>
-		<p class="lead">
-			Designed alongside a small working nursery, where every tray, label and bench moves faster than a
-			spreadsheet.
-		</p>
-	</div>
-	<figure>
-		<a class="shot" href="{media}/bench.webp">
-			<img
-				src="{media}/bench.webp"
-				width="800"
-				height="600"
-				loading="lazy"
-				decoding="async"
-				alt="Glasshouse benches lined with trays of young plants growing on under glass"
-			/>
-		</a>
-		<figcaption><b>Under glass.</b> Trays of young plants coming on along the bench.</figcaption>
-	</figure>
-	<figure>
-		<a class="shot" href="{media}/potted.webp">
-			<img
-				src="{media}/potted.webp"
-				width="800"
-				height="600"
-				loading="lazy"
-				decoding="async"
-				alt="Potted young plants in black nursery trays with handwritten white plant labels"
-			/>
-		</a>
-		<figcaption><b>Labelled by batch.</b> Every pot tied back to its seed packet and sowing date.</figcaption>
-	</figure>
-	<figure>
-		<a class="shot" href="{media}/summer.webp">
-			<img
-				src="{media}/summer.webp"
-				width="800"
-				height="600"
-				loading="lazy"
-				decoding="async"
-				alt="Golden rudbeckias and pink cosmos flowering outside the nursery glasshouses"
-			/>
-		</a>
-		<figcaption><b>Ready for the season.</b> What starts in a cell tray ends up out front in flower.</figcaption>
-	</figure>
-</section>
 
 <section class="spread">
 	<div>
@@ -230,22 +209,42 @@
 
 <style>
 	.tray {
-		display: grid;
-		grid-template-columns: repeat(10, minmax(0, 1fr));
-		gap: 4px;
+		position: relative;
 		margin-top: 22px;
-		padding: 10px;
-		border-radius: 10px;
-		background: #8a5a3c;
-	}
-	.tray span {
-		display: grid;
-		align-items: end;
-		justify-items: center;
 		overflow: hidden;
-		border-radius: 4px;
-		background: #3d2a1f;
-		aspect-ratio: 1 / 1.15;
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		background: #1d3529;
+		aspect-ratio: 16 / 10;
+	}
+	.tray img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition:
+			opacity 0.25s ease,
+			filter 0.25s ease;
+	}
+	.tray.sold img {
+		opacity: 0.45;
+		filter: saturate(0.4);
+	}
+	.badge {
+		position: absolute;
+		bottom: 12px;
+		left: 12px;
+		padding: 6px 12px;
+		border-radius: 99px;
+		background: #1d3529e0;
+		color: #faf7ee;
+		font-size: 14px;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		backdrop-filter: blur(6px);
+	}
+	.tray.sold .badge {
+		background: #faf7ee;
+		color: var(--ink);
 	}
 	.label {
 		display: grid;
@@ -318,17 +317,6 @@
 	.screens {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		align-items: start;
-	}
-	.nursery {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		align-items: start;
-	}
-	.nursery .intro {
-		grid-column: 1 / -1;
-	}
-	.nursery img {
-		aspect-ratio: 4 / 3;
-		object-fit: cover;
 	}
 	.screens .row {
 		grid-column: 1 / -1;
